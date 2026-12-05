@@ -14,9 +14,15 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      header: Rajdhani
+      # Michroma (wide, JARVIS-style lettering) has one weight only: 400
+      title:
+        name: Michroma
+        weights: [400]
+      header:
+        name: Oxanium
+        weights: [400, 600, 700]
       body: Inter
-      code: IBM Plex Mono
+      code: JetBrains Mono
     colors:
       lightMode: &brain
         light: "#000000"

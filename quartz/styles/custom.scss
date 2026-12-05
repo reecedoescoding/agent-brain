@@ -8,11 +8,12 @@
   color: #ffffff;
   border-bottom: 1px solid var(--brain-line);
   text-align: center;
-  font-family: var(--headerFont);
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  padding: 0.45rem 1rem;
-  font-size: 0.95rem;
+  font-family: var(--codeFont);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
 }
 
 // Agent Brain: notes written with Claude's help
@@ -109,4 +110,42 @@ a.external:hover {
 
 hr {
   border-color: var(--brain-line);
+}
+
+// Type: Michroma site title (wide HUD lettering), Oxanium headings, Inter text,
+// JetBrains Mono for small HUD labels (dates, sidebar section titles)
+.page-title {
+  font-weight: 400;
+  font-size: 1.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+.content-meta,
+.sidebar > div > h3,
+.sidebar h2,
+.sidebar h3,
+.toc-header h3,
+.graph > h3 {
+  font-family: var(--codeFont);
+  font-weight: 400;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gray);
+}
+
+// The site title sits in the sidebar too: keep it in Michroma, not the label style
+.sidebar .page-title,
+.page-title {
+  font-family: var(--titleFont);
+  font-size: 1.2rem;
+  color: var(--dark);
+  letter-spacing: 0.08em;
 }
