@@ -1,6 +1,6 @@
 {
   "name": "@jackyzha0/quartz",
-  "description": "🌱 publish your digital garden and notes as a website",
+  "description": "\ud83c\udf31 publish your digital garden and notes as a website",
   "private": true,
   "version": "5.5.0",
   "type": "module",
@@ -21,7 +21,10 @@
     "install-plugins": "npx tsx ./quartz/plugins/loader/install-plugins.ts",
     "prebuild": "npm run install-plugins",
     "changeset": "changeset",
-    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund"
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
+    "brain": "node scripts/build-brain.mjs",
+    "build:site": "node scripts/build-brain.mjs && npx quartz build",
+    "serve:site": "node scripts/build-brain.mjs && npx quartz build --serve"
   },
   "engines": {
     "npm": ">=10.9.2",
@@ -112,6 +115,7 @@
     "serve-handler": "^6.1.6",
     "sharp": "^0.35.4",
     "source-map-support": "^0.5.21",
+    "three": "^0.187.0",
     "to-vfile": "^8.0.0",
     "toml": "^5.0.1",
     "unified": "^11.0.5",

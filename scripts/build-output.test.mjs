@@ -18,6 +18,7 @@ function build(launched) {
   const cfg = path.join(tmp, "site.config.json")
   fs.writeFileSync(cfg, JSON.stringify({ launched }))
   fs.rmSync(out, { recursive: true, force: true })
+  execFileSync("node", ["scripts/build-brain.mjs", content], { cwd: root, stdio: "pipe" })
   execFileSync("npx", ["quartz", "build", "-d", content, "-o", out], {
     cwd: root,
     env: { ...process.env, AGENT_BRAIN_SITE_CONFIG: cfg },
@@ -62,4 +63,15 @@ test("launched: no banner and no noindex", () => {
   const html = read("index.html")
   assert.doesNotMatch(html, /wip-banner/)
   assert.doesNotMatch(html, /name="robots"/)
+})
+
+test("brain files are built into the site", () => {
+  build(false)
+  for (const f of ["brain-data.json", "loader.js", "main.js"]) {
+    assert.ok(fs.existsSync(path.join(out, "static", "brain", f)), f)
+  }
+  const data = JSON.parse(read("static/brain/brain-data.json"))
+  const slugs = data.notes.map((n) => n.slug)
+  assert.ok(slugs.includes("notes/own-words"))
+  assert.ok(!slugs.includes("notes/secret-draft"))
 })

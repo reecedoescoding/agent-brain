@@ -45,7 +45,9 @@ jobs:
       - name: Check notes
         run: node scripts/check-notes.mjs
       - name: Agent Brain tests
-        run: npx tsx --test scripts/check-notes.test.mjs quartz/util/siteConfig.test.ts quartz/components/Head.test.ts scripts/build-output.test.mjs
+        run: npx tsx --test scripts/check-notes.test.mjs scripts/build-brain.test.mjs quartz/util/siteConfig.test.ts quartz/components/Head.test.ts scripts/build-output.test.mjs
+      - name: Build 3D brain
+        run: node scripts/build-brain.mjs
       - name: Build site
         run: npx quartz build
       - name: Upload artifact
