@@ -7,6 +7,10 @@ description: Turn rough input (a dictated or typed summary, voice transcript, bu
 
 The owner learns something, gives you a rough summary, and you turn it into notes in their brain. **They do the thinking; you do the formatting, linking and publishing.** Use UK English.
 
+## 0. Before you start
+
+If `node_modules` is missing (always the case in a fresh cloud session), run `npm ci` once. The note checker needs it.
+
 ## 1. Get the input
 
 In order of how often it happens:
@@ -86,6 +90,8 @@ If an idea doesn't fit an existing area in `brain.config.json`, **propose** a ne
    git push
    ```
 
-   In a cloud session, push to the branch the session works on and, if that isn't `main`, merge it into `main` (fast-forward) and push `main`; the site only deploys from `main`.
+   The site deploys only from `main`. In a cloud session you are usually on a `claude/…` branch:
+   - push that branch, then try to fast-forward `main` to it and push `main` (`git push origin HEAD:main`);
+   - **if pushing `main` is refused**, open a pull request into `main` (`gh pr create --fill` if `gh` works, otherwise give the owner the compare link `https://github.com/<owner>/agent-brain/compare/main...<branch>`) and tell them to tap **Merge** in the GitHub app. Don't say it's live until it's merged.
 4. Delete any `inbox/` files you processed. Never commit `inbox/`.
-5. Tell the owner it's live in about a minute, with the link to each new note: `https://<site>/notes/<name>` (the site address is `baseUrl` in `quartz.config.yaml`).
+5. Once it's on `main`, tell the owner it's live in about a minute, with the link to each new note: `https://<site>/notes/<name>` (the site address is `baseUrl` in `quartz.config.yaml`).
