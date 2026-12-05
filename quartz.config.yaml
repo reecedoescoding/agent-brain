@@ -3,7 +3,7 @@ extends: default
 configuration:
   pageTitle: Agent Brain
   locale: en-GB
-  baseUrl: example.github.io/agent-brain
+  baseUrl: reecedoescoding.github.io/agent-brain
   analytics: null
   ignorePatterns:
     - private
