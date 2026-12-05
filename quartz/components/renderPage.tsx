@@ -1,6 +1,7 @@
 import { render } from "preact-render-to-string"
 import { QuartzComponent, QuartzComponentProps } from "./types"
 import BodyConstructor from "./Body"
+import { readSiteConfig } from "../util/siteConfig"
 import { siteBasePath } from "../util/basePath"
 import {
   CSSResource,
@@ -436,6 +437,17 @@ export function renderPage(
   // set componentData.tree to the edited html that has transclusions rendered
   componentData.tree = root
 
+  // Agent Brain: notes written with Claude's help say so at the top
+  if (componentData.fileData.frontmatter?.assisted === true) {
+    root.children.unshift({
+      type: "element",
+      tagName: "p",
+      properties: { className: ["assisted-badge"] },
+      children: [{ type: "text", value: "Written with Claude’s help" }],
+    })
+  }
+  const { launched } = readSiteConfig()
+
   const {
     head: Head,
     header,
@@ -460,6 +472,11 @@ export function renderPage(
       <Head {...componentData} />
       <body data-slug={slug} data-basepath={basePath}>
         {frame.css && <style dangerouslySetInnerHTML={{ __html: frame.css }} />}
+        {!launched && (
+          <div class="wip-banner" role="note">
+            Work in progress — this brain is still growing.
+          </div>
+        )}
         <div id="quartz-root" class="page" data-frame={frame.name}>
           <Body {...componentData}>
             {[

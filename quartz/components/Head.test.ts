@@ -3,6 +3,9 @@ import assert from "node:assert"
 import { h } from "preact"
 import { render } from "preact-render-to-string"
 import HeadConstructor from "./Head"
+import fs from "node:fs"
+import os from "node:os"
+import nodePath from "node:path"
 import type { QuartzComponentProps } from "./types"
 
 const Head = HeadConstructor()
@@ -96,5 +99,20 @@ describe("Head", () => {
     assert.strictEqual(meta(head({ slug: "notes/tags/recipes" }), "og:type"), "article")
     assert.strictEqual(meta(head({ slug: "my-tags/x" }), "og:type"), "article")
     assert.strictEqual(meta(head({ slug: "a", relativePath: undefined }), "og:type"), "website")
+  })
+
+  test("Agent Brain: noindex until launched", () => {
+    const dir = fs.mkdtempSync(nodePath.join(os.tmpdir(), "head-"))
+    const cfgFile = nodePath.join(dir, "site.config.json")
+    const robots = '<meta name="robots" content="noindex, nofollow"/>'
+    process.env.AGENT_BRAIN_SITE_CONFIG = cfgFile
+    try {
+      fs.writeFileSync(cfgFile, '{"launched":false}')
+      assert.ok(head({ slug: "index" }).includes(robots))
+      fs.writeFileSync(cfgFile, '{"launched":true}')
+      assert.ok(!head({ slug: "index" }).includes(robots))
+    } finally {
+      delete process.env.AGENT_BRAIN_SITE_CONFIG
+    }
   })
 })

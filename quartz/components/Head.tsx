@@ -5,6 +5,7 @@ import { googleFontHref, googleFontSubsetHref } from "../util/theme"
 import { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "./types"
 import { unescapeHTML } from "../util/escape"
 import { realDate } from "../util/dates"
+import { readSiteConfig } from "../util/siteConfig"
 
 export default (() => {
   const Head: QuartzComponent = ({
@@ -76,6 +77,8 @@ export default (() => {
           </>
         )}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        {/* Agent Brain: hidden from search engines until site.config.json says launched */}
+        {!readSiteConfig().launched && <meta name="robots" content="noindex, nofollow" />}
 
         <meta property="og:site_name" content={cfg.pageTitle} />
         <meta property="og:title" content={title} />
