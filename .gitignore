@@ -1,0 +1,17 @@
+.DS_Store
+node_modules
+public
+prof
+tsconfig.tsbuildinfo
+.quartz-cache
+.quartz/
+quartz/cli/tui/dist/
+.turbo/
+private/
+# Obsidian per-device state
+content/.obsidian/workspace*.json
+.obsidian/workspace*.json
+# raw captures never leave this machine
+inbox/
+# executor scratch
+.superpowers/

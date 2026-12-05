@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=./quartz/plugins/quartz-plugins.schema.json
+extends: default
+configuration:
+  pageTitle: Agent Brain
+  locale: en-GB
+  baseUrl: example.github.io/agent-brain
+  analytics: null
+  ignorePatterns:
+    - private
+    - templates
+    - .obsidian
+    - inbox
+  theme:
+    fontOrigin: googleFonts
+    cdnCaching: true
+    typography:
+      header: Rajdhani
+      body: Inter
+      code: IBM Plex Mono
+    colors:
+      lightMode: &brain
+        light: "#030303"
+        lightgray: "#2a2218"
+        gray: "#8d8270"
+        darkgray: "#d9cfbd"
+        dark: "#f3ead9"
+        secondary: "#ffb347"
+        tertiary: "#ff6a3d"
+        highlight: rgba(255, 179, 71, 0.12)
+        textHighlight: "#ffb34755"
+      darkMode: *brain
