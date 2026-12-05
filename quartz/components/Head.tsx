@@ -79,6 +79,8 @@ export default (() => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         {/* Agent Brain: hidden from search engines until site.config.json says launched */}
         {!readSiteConfig().launched && <meta name="robots" content="noindex, nofollow" />}
+        {/* Agent Brain: tiny loader; mounts the 3D brain only on pages that have #brain-root */}
+        <script type="module" src={joinSegments(baseDir, "static/brain/loader.js")}></script>
 
         <meta property="og:site_name" content={cfg.pageTitle} />
         <meta property="og:title" content={title} />

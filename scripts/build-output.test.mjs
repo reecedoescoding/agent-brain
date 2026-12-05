@@ -75,3 +75,24 @@ test("brain files are built into the site", () => {
   assert.ok(slugs.includes("notes/own-words"))
   assert.ok(!slugs.includes("notes/secret-draft"))
 })
+
+test("home page has the brain; note pages don't", () => {
+  build(false)
+  const home = read("index.html")
+  assert.match(home, /id="brain-root"/)
+  assert.match(home, /class="brain-list"/)
+  assert.match(home, /<script type="module" src="\.\/static\/brain\/loader\.js"/)
+  const note = read("notes/own-words.html")
+  assert.doesNotMatch(note, /id="brain-root"/)
+  assert.match(note, /<script type="module" src="\.\.\/static\/brain\/loader\.js"/)
+})
+
+test("notes link to themselves in the brain, and the 2D graph is gone", () => {
+  build(false)
+  const note = read("notes/own-words.html")
+  assert.match(note, /<a[^>]*class="show-in-brain"[^>]*>|<a[^>]*href="\.\.\/\?focus=notes\/own-words"[^>]*class="show-in-brain"/)
+  assert.match(note, /href="\.\.\/\?focus=notes\/own-words"/)
+  for (const page of ["index.html", "notes/own-words.html"]) {
+    assert.doesNotMatch(read(page), /class="graph"/, page)
+  }
+})

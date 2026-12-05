@@ -149,3 +149,456 @@ h3 {
   color: var(--dark);
   letter-spacing: 0.08em;
 }
+
+// ───────────────────────── Agent Brain: the 3D brain home page (brain/main.mjs) ─────────────────────────
+.brain-home {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 480px;
+  overflow: hidden;
+  background: #000;
+  color: var(--dark);
+  font-family: var(--bodyFont);
+  border-bottom: 1px solid var(--brain-line);
+
+  &.brain-off {
+    display: none;
+  }
+
+  .brain-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    outline: none;
+  }
+
+  .brain-labels {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .brain-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--headerFont);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: #fff;
+    text-shadow:
+      0 0 8px #000,
+      0 0 3px #000;
+    white-space: nowrap;
+    will-change: transform;
+
+    &.is-note {
+      font-family: var(--bodyFont);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0;
+      color: #e6e9ee;
+    }
+
+    &.is-zone {
+      font-family: var(--codeFont);
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gray);
+    }
+  }
+
+  // HUD panels with corner brackets
+  .brain-panel {
+    position: absolute;
+    background: rgba(6, 6, 6, 0.72);
+    border: 1px solid var(--brain-line);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    padding: 16px 18px;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--brain-silver);
+      pointer-events: none;
+    }
+    &::before {
+      left: -2px;
+      top: -2px;
+      border-right: 0;
+      border-bottom: 0;
+    }
+    &::after {
+      right: -2px;
+      bottom: -2px;
+      border-left: 0;
+      border-top: 0;
+    }
+  }
+
+  .brain-intro {
+    left: 16px;
+    top: 16px;
+    width: min(340px, calc(100% - 32px));
+  }
+
+  .brain-brand {
+    margin: 0 0 8px;
+    font-family: var(--titleFont);
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+
+  .brain-lede {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #b9b9b9;
+  }
+
+  .brain-search {
+    position: relative;
+  }
+
+  .brain-search-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--brain-line);
+    background: rgba(255, 255, 255, 0.04);
+    color: #fff;
+    font: 15px var(--bodyFont);
+
+    &:focus {
+      outline: 1px solid var(--brain-silver);
+    }
+  }
+
+  .brain-results {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+
+    &:empty {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      min-height: 38px;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid rgba(220, 225, 232, 0.12);
+      color: #e6e9ee;
+      font: 14px var(--bodyFont);
+      cursor: pointer;
+      padding: 6px 4px;
+
+      &:hover,
+      &:focus {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+    }
+  }
+
+  .brain-legend {
+    left: 16px;
+    bottom: 16px;
+    width: min(300px, calc(100% - 32px));
+  }
+
+  .brain-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #fff;
+    font: 600 15px var(--headerFont);
+    letter-spacing: 0.02em;
+    padding: 4px 8px;
+    cursor: pointer;
+    text-align: left;
+
+    &:hover,
+    &:focus {
+      border-color: var(--brain-line);
+    }
+
+    small {
+      margin-left: auto;
+      font: 12px var(--codeFont);
+      color: var(--gray);
+    }
+  }
+
+  .brain-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .brain-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+
+    a,
+    button {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border-radius: 4px;
+      border: 1px solid var(--brain-line);
+      background: rgba(255, 255, 255, 0.05);
+      color: #fff;
+      font: 600 15px var(--headerFont);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brain-list {
+      background: #e6e9ee;
+      color: #000;
+      border-color: #e6e9ee;
+    }
+  }
+
+  .brain-preview {
+    right: 16px;
+    top: 16px;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .brain-close {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--gray);
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .brain-preview-area {
+    margin: 0 40px 6px 0;
+    font: 12px var(--codeFont);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .brain-preview-title {
+    margin: 0 0 8px;
+    font: 600 26px/1.1 var(--headerFont);
+    color: #fff;
+  }
+
+  .brain-preview-text {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #d4d4d4;
+  }
+
+  .brain-preview-heading {
+    margin: 0 0 4px;
+    font: 11px var(--codeFont);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .brain-preview-links {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+
+    &:empty,
+    &:empty + * {
+      display: none;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 36px;
+      background: none;
+      border: 0;
+      color: #e6e9ee;
+      font: 14px var(--bodyFont);
+      text-align: left;
+      cursor: pointer;
+      padding: 2px 0;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+
+  .brain-preview-heading:has(+ .brain-preview-links:empty) {
+    display: none;
+  }
+
+  .brain-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    border-radius: 4px;
+    background: #fff;
+    color: #000 !important;
+    font: 600 16px var(--headerFont);
+    letter-spacing: 0.04em;
+    text-decoration: none !important;
+  }
+
+  .brain-tip {
+    position: absolute;
+    pointer-events: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: rgba(6, 6, 6, 0.9);
+    border: 1px solid var(--brain-line);
+    font-size: 13px;
+    color: #fff;
+    white-space: nowrap;
+    display: none;
+  }
+
+  .brain-hint {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    margin: 0;
+    font: 12px var(--codeFont);
+    letter-spacing: 0.08em;
+    color: var(--gray);
+    transition: opacity 0.6s;
+  }
+
+  // Phones: compact intro, legend as a strip, preview as a bottom sheet
+  @media (max-width: 700px) {
+    .brain-intro {
+      left: 10px;
+      right: 10px;
+      top: 10px;
+      width: auto;
+      padding: 12px 14px;
+    }
+    .brain-brand {
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .brain-lede {
+      display: none;
+    }
+    .brain-legend {
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      width: auto;
+      padding: 10px 12px;
+    }
+    .brain-areas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 6px;
+    }
+    .brain-area {
+      width: auto;
+      min-height: 34px;
+      font-size: 14px;
+      padding: 2px 6px;
+      small {
+        margin-left: 4px;
+      }
+    }
+    .brain-preview {
+      left: 0;
+      right: 0;
+      top: auto;
+      bottom: 0;
+      width: auto;
+      max-height: 62%;
+      border-radius: 12px 12px 0 0;
+      padding: 18px 18px 22px;
+      background: rgba(6, 6, 6, 0.94);
+    }
+    .brain-hint {
+      left: 0;
+      right: 0;
+      bottom: auto;
+      top: 50%;
+      text-align: center;
+      pointer-events: none;
+    }
+  }
+}
+
+// Note pages: open this note in the brain
+.note-actions {
+  margin: 0 0 1rem;
+}
+
+.show-in-brain {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font: 0.75rem var(--codeFont);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dark) !important;
+  border: 1px solid var(--brain-line);
+  border-radius: 4px;
+  padding: 0.3rem 0.7rem;
+  text-decoration: none !important;
+
+  &::before {
+    content: "◉";
+    font-size: 0.8rem;
+  }
+
+  &:hover {
+    border-color: var(--brain-silver);
+  }
+}

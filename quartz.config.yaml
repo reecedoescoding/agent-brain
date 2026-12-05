@@ -35,3 +35,7 @@ configuration:
         highlight: rgba(255, 255, 255, 0.10)
         textHighlight: "#ffffff40"
       darkMode: *brain
+plugins:
+  # The 3D brain on the home page replaces the 2D graph (spec §11)
+  - source: "@quartz-community/graph"
+    enabled: false

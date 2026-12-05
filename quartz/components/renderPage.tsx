@@ -15,6 +15,7 @@ import {
   getSlugOptions,
   joinSegments,
   normalizeHastElement,
+  pathToRoot,
 } from "../util/path"
 import { clone } from "../util/clone"
 import { Root, Element, ElementContent } from "hast"
@@ -446,7 +447,27 @@ export function renderPage(
       children: [{ type: "text", value: "Written with Claude’s help" }],
     })
   }
+  // Agent Brain: every note can be opened in the 3D brain on the home page
+  if (slug.startsWith("notes/")) {
+    root.children.unshift({
+      type: "element",
+      tagName: "p",
+      properties: { className: ["note-actions"] },
+      children: [
+        {
+          type: "element",
+          tagName: "a",
+          properties: {
+            className: ["show-in-brain"],
+            href: `${pathToRoot(slug)}/?focus=${slug}`,
+          },
+          children: [{ type: "text", value: "Show in brain" }],
+        },
+      ],
+    })
+  }
   const { launched } = readSiteConfig()
+  const isHome = slug === "index"
 
   const {
     head: Head,
@@ -477,6 +498,7 @@ export function renderPage(
             Work in progress — this brain is still growing.
           </div>
         )}
+        {isHome && <BrainShell />}
         <div id="quartz-root" class="page" data-frame={frame.name}>
           <Body {...componentData}>
             {[
@@ -503,4 +525,57 @@ export function renderPage(
   )
 
   return "<!DOCTYPE html>\n" + render(doc)
+}
+
+/** Agent Brain: the full-screen 3D brain on the home page. brain/main.mjs fills it in. */
+function BrainShell() {
+  return (
+    <section id="brain-root" class="brain-home" aria-label="A 3D map of the notes in this brain">
+      <canvas class="brain-canvas" aria-hidden="true"></canvas>
+      <div class="brain-labels" aria-hidden="true"></div>
+      <div class="brain-panel brain-intro">
+        <p class="brain-brand">Agent Brain</p>
+        <p class="brain-lede">
+          Every neuron is one idea I've learnt. Lines link related ideas; brighter means reviewed
+          recently.
+        </p>
+        <div class="brain-search">
+          <input
+            type="search"
+            class="brain-search-input"
+            placeholder="Search the brain"
+            aria-label="Search notes"
+            autocomplete="off"
+          />
+          <ul class="brain-results" role="listbox"></ul>
+        </div>
+      </div>
+      <div class="brain-panel brain-legend">
+        <div class="brain-areas"></div>
+        <div class="brain-buttons">
+          <a class="brain-list" href="#quartz-root" data-router-ignore="">
+            List
+          </a>
+          <button type="button" class="brain-spin" aria-pressed="true">
+            Pause
+          </button>
+        </div>
+      </div>
+      <aside class="brain-panel brain-preview" aria-live="polite" hidden>
+        <button type="button" class="brain-close" aria-label="Close">
+          ×
+        </button>
+        <p class="brain-preview-area"></p>
+        <h2 class="brain-preview-title"></h2>
+        <p class="brain-preview-text"></p>
+        <p class="brain-preview-heading">Linked ideas</p>
+        <ul class="brain-preview-links"></ul>
+        <a class="brain-more" href=".">
+          Read more →
+        </a>
+      </aside>
+      <div class="brain-tip" aria-hidden="true"></div>
+      <p class="brain-hint"></p>
+    </section>
+  )
 }

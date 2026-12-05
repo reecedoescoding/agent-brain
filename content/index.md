@@ -4,7 +4,7 @@ title: Agent Brain
 
 A growing brain of the things I'm learning, written in my own words. It starts with agentic AI — how AI agents think, work together and stay safe — and keeps growing from there.
 
-Every note is one idea, and every link connects two ideas. Follow the links, use the search, or open the graph to see how it all fits together. A full 3D view of the brain is on its way.
+Every note is one idea, and every link connects two ideas. Explore the brain above: tap a neuron to read it. Or browse the list below, or see [[notes/index|all notes]].
 
 ## Start here
 
