@@ -195,3 +195,25 @@ Raw input lives only in `inbox/` (gitignored) or in the chat; it is never commit
 Approaches considered for the tutor: (a) Claude Code session + skill (chosen: works anywhere, can read and write the brain); (b) a plain claude.ai chat (no access to the notes, no save to brain); (c) a chat box on the site using an API key (per-token cost, a public key risk, more to build; maybe later).
 
 **Fonts** (owner asked for fonts that match the look; Claude's call, easy to change in `quartz.config.yaml`): Michroma for the site title (wide, JARVIS-style lettering), Oxanium for headings, Inter for reading text, JetBrains Mono in small uppercase for HUD labels (banner, dates, sidebar section titles). Replaces Rajdhani and IBM Plex Mono. Alternatives shown to the owner: Chakra Petch + Space Grotesk, or Orbitron + Exo 2.
+
+## 11. Change 2026-12-05: the brain is the home page (approved by owner: "go with what you think")
+
+Owner: the graph is the key feature, but Quartz's graph isn't brain-shaped. Wants a home page with the brain; clicking a note shows a text box with a way to open the full note. A quick council (systems, UX, risk) agreed on the direction; the owner accepted Claude's recommendations.
+
+**Decisions**
+- **Home page = full-screen 3D brain** (three.js, bundled from npm, not a CDN), styled like the approved silver prototype, with a more recognisable brain shape (two hemispheres, temporal lobes, cerebellum, brain stem). The normal home content (start here, areas, sources) stays below it as the always-available list.
+- **Tap a neuron** → camera flies to it and a preview panel opens: bottom sheet on phones, side panel on desktop. Shows area, title, a short excerpt, linked notes (tap to jump) and **Read more** (an ordinary link to the full note).
+- **Area hubs** are the big neurons at each lobe's centre, labelled with the area name; their preview links to the area page.
+- **Labels:** area names always; note titles only for the selected note and its neighbours; hover tooltip on desktop.
+- **Search** box on the brain flies to a note. **Legend** lists areas (tap to fly to the lobe). "Room to grow" marks empty lobes.
+- **Memory strength:** neuron brightness from days since `last_reviewed` (or `created`): 100% up to 7 days, falling linearly to 35% at 60+ days.
+- **Stable layout:** each note's position comes from its slug and area slot, computed at build time; notes are placed in creation order, so adding a note never moves existing ones.
+- **Data:** a build step writes `brain-data.json` (slug, title, area, excerpt ≤ 240 chars, links, dates) from the notes. No full note bodies are shipped to the brain.
+- **Note pages:** Quartz's small 2D graph is removed; each note gets a **Show in brain** link (opens the home page focused on that note).
+- **Fallbacks:** a "List" button always scrolls to the list; no WebGL → the brain section is hidden and the list shows; reduced motion → no auto-rotate, slow pulses.
+- **Performance:** three.js loads only on the home page; pixel ratio capped (1.5 on touch devices) and lighter bloom on phones; rendering stops when the tab is hidden; the scene is fully disposed when leaving the page (Quartz navigates without reloads).
+- **First visit:** a short gesture hint (drag to rotate, pinch to zoom, tap a neuron).
+
+**Approaches considered:** (a) 3D brain home with list fallback (chosen: it's the showcase, the prototype exists); (b) a flat 2D brain drawing first, 3D later (safer on old phones, but loses what makes it special); (c) keep Quartz's graph and restyle it (cheap, but can't be brain-shaped).
+
+**Deferred:** "due for review" tour button, "light up this topic" filter beyond fly-to-lobe, labels by zoom level, a site chat.
