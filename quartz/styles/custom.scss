@@ -24,3 +24,87 @@
   font-size: 0.8rem;
   color: var(--secondary);
 }
+
+// Agent Brain theme: holographic gold on a dark void (see docs/prototype/brain-prototype.html)
+:root {
+  --brain-line: rgba(255, 179, 71, 0.28);
+  --brain-gold: #ffb347;
+  --brain-ember: #ff6a3d;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 70% -10%, rgba(255, 179, 71, 0.07), transparent 60%),
+    var(--light);
+}
+
+h1,
+h2,
+h3,
+h4,
+.page-title {
+  letter-spacing: 0.02em;
+}
+
+h1 {
+  color: #ffd79a;
+}
+
+a.internal,
+a.external {
+  color: var(--brain-gold);
+  background-color: transparent;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 179, 71, 0.35);
+  text-underline-offset: 3px;
+}
+
+a.internal:hover,
+a.external:hover {
+  color: var(--brain-ember);
+}
+
+// HUD frame: thin gold edge with corner brackets
+.graph-container,
+.callout,
+.search-container .search-space {
+  position: relative;
+  border: 1px solid var(--brain-line);
+  border-radius: 4px;
+}
+
+.graph-container::before,
+.graph-container::after,
+.callout::before,
+.callout::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--brain-gold);
+  pointer-events: none;
+}
+
+.graph-container::before,
+.callout::before {
+  left: -2px;
+  top: -2px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.graph-container::after,
+.callout::after {
+  right: -2px;
+  bottom: -2px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.graph-container {
+  background: rgba(255, 179, 71, 0.03);
+}
+
+hr {
+  border-color: var(--brain-line);
+}
