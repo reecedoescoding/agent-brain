@@ -1,0 +1,12 @@
+# Agent Brain
+
+The owner's growing "second brain": an Obsidian vault (`content/`) published as a website by Quartz v5 (the rest of the repo). Notes are one idea each, organised by topic area, linked to each other. Use UK English.
+
+- **Adding to the brain:** use the `add-to-brain` skill. Never commit without the owner's approval of the summary.
+- **Note rules:** see `.claude/skills/add-to-brain/SKILL.md`. Run `node scripts/check-notes.mjs` before every commit to `content/`; it must report `0 errors`.
+- **Topic areas** live in `brain.config.json` (also used by the 3D brain view).
+- **Never commit `inbox/`** (raw captures) and never paste course material verbatim into notes.
+- **Going public:** `site.config.json` → `"launched": true` removes the work-in-progress banner and the noindex tag. Only on the owner's say-so.
+- **Deploys:** every push to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`).
+- **Tests:** `npm test` (Quartz's suite plus ours in `scripts/` and `quartz/util/siteConfig.test.ts`).
+- Design and plans: `docs/superpowers/specs/`, `docs/superpowers/plans/`.
