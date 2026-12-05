@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Brain prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE everyday learning, with sci-fi wonder
+   IDEA a holographic AI mind: threads of light in a dark void, like a film's AI consciousness
+   PICTURE full-screen 3D brain woven from glowing gold filaments; notes as bright neurons; light flowing along links
+   COLOUR void #030303; gold #ffb347 lead, ember #ff6a3d and ice #7fd8ff for the other areas; HUD lines gold at low opacity
+   TYPE Rajdhani display (HUD lettering) + Inter text
+   LAYOUT canvas full bleed; title top-left, legend bottom-left, note panel right; phone: panels stack at bottom */
+:root{color-scheme:dark;--bg:#030303;--ink:#f3ead9;--mute:#b3a68e;--gold:#ffb347;--line:rgba(255,179,71,.28);--panel:rgba(8,6,3,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#c:active{cursor:grabbing}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:4px;backdrop-filter:blur(4px)}
+.panel::before,.panel::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--gold);pointer-events:none}
+.panel::before{left:-2px;top:-2px;border-right:0;border-bottom:0}
+.panel::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
+#intro{left:16px;top:16px;max-width:340px;padding:18px 20px}
+h1{margin:0 0 6px;font:700 36px/1 Rajdhani,sans-serif;letter-spacing:.02em;color:#ffd79a}
+#intro p{margin:0;color:var(--mute);font-size:14px}
+#legend{left:16px;bottom:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;width:290px}
+.lobe{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;border-radius:4px;color:var(--ink);font:600 16px Rajdhani,sans-serif;padding:6px 8px;min-height:40px;cursor:pointer;text-align:left}
+.lobe:hover{border-color:var(--line)}
+.lobe:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.lobe[aria-pressed=false]{opacity:.4}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.lobe small{margin-left:auto;color:var(--mute);font:500 13px Inter,sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{flex:1;min-height:44px;border-radius:4px;border:1px solid var(--line);background:rgba(255,179,71,.06);color:var(--ink);font:700 16px Rajdhani,sans-serif;letter-spacing:.03em;cursor:pointer;padding:0 12px}
+.btn.primary{background:var(--gold);color:#120c03;border-color:var(--gold)}
+.btn:hover{filter:brightness(1.15)}
+#note{right:16px;top:16px;width:300px;padding:18px 20px;display:none}
+#note.on{display:block}
+#note .area{font-size:12px;font-weight:600}
+#note h2{margin:4px 0 8px;font:700 28px/1.05 Rajdhani,sans-serif;color:#ffe2b0}
+#note p{margin:0 0 12px;color:#d9cfbd;font-size:14px}
+#note ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#note li button{background:none;border:0;color:#ffcf85;font:inherit;padding:4px 0;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:32px;text-align:left}
+#note .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:4px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
+#tip{position:fixed;pointer-events:none;padding:6px 10px;border-radius:4px;background:rgba(8,6,3,.9);border:1px solid var(--line);font-size:13px;display:none;white-space:nowrap}
+.lbl{position:fixed;left:0;top:0;pointer-events:none;font:700 15px Rajdhani,sans-serif;letter-spacing:.04em;color:#fff3dc;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}
+.lbl.zone{font:500 13px Inter,sans-serif;color:#8d8270}
+#hint{position:fixed;right:16px;bottom:16px;font-size:13px;color:var(--mute)}
+#sample{display:block;margin-top:8px;font-size:12px;color:#8d8270}
+@media(max-width:700px){
+#intro{right:16px;max-width:none;padding:14px 16px}
+h1{font-size:28px}
+#intro p{font-size:13px}
+#legend{right:16px;width:auto;bottom:12px}
+#legend .lobes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#note{left:16px;right:16px;top:auto;bottom:12px;width:auto;z-index:5}
+#hint{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D brain of linked notes. Drag to rotate, scroll to zoom." role="img"></canvas>
+<section id="intro" class="panel">
+<h1>Agent Brain</h1>
+<p>Every neuron is one idea I've learnt. Lines are links between ideas; pulses show them firing. Areas of the brain are topic areas, with room left to grow.</p>
+<span id="sample">Prototype with sample notes from the three courses.</span>
+</section>
+<section id="legend" class="panel" aria-label="Topic areas">
+<div class="lobes" id="lobes"></div>
+<div class="row">
+<button class="btn primary" id="add">Add a note</button>
+<button class="btn" id="spin" aria-pressed="true">Pause</button>
+</div>
+</section>
+<aside id="note" class="panel" aria-live="polite">
+<button class="x" id="close" aria-label="Close note">×</button>
+<div class="area" id="nArea"></div>
+<h2 id="nTitle"></h2>
+<p id="nText"></p>
+<div style="font-size:13px;color:#9aa3b5;margin-bottom:4px">Linked ideas</div>
+<ul id="nLinks"></ul>
+</aside>
+<div id="tip"></div>
+<div id="labels"></div>
+<div id="hint">Drag to rotate · Scroll to zoom · Click a neuron</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const AREAS=[
+ {id:'agents',name:'AI agents',color:'#ffb347',c:[0,.25,1.0]},
+ {id:'multi',name:'Multi-agent systems',color:'#ff6a3d',c:[0,.75,-.05]},
+ {id:'gov',name:'Governance and safety',color:'#7fd8ff',c:[0,.2,-1.15]}
+];
+const ZONES=[{name:'Room to grow',c:[-1.05,-.25,.2]},{name:'Room to grow',c:[1.05,-.25,.2]}];
+const NOTES=[
+ ['Agentic workflows','agents',1,'How an AI system works in steps (think, act, check) instead of answering in one go.','Agentic AI'],
+ ['Reflection','agents',0,'The model reviews and improves its own output before handing it over.','Agentic AI'],
+ ['Tool use','agents',0,'The model asks the program to run functions, such as search or code, to act beyond its own knowledge.','Agentic AI'],
+ ['Planning','agents',0,'The model breaks a goal into steps and decides their order.','Agentic AI'],
+ ['Multi-agent patterns','agents',0,'Several specialised agents share a task instead of one doing everything.','Agentic AI'],
+ ['Evals','agents',0,'Tests that measure whether an agent is getting better or worse.','Agentic AI'],
+ ['Error analysis','agents',0,'Looking at failed runs step by step to find which part went wrong.','Agentic AI'],
+ ['Autonomy levels','agents',0,'How much an agent may decide by itself, from scripted to fully free.','Agentic AI'],
+ ['crewAI','multi',1,'A framework for building teams of agents with roles and tasks.','crewAI course'],
+ ['Agents and roles','multi',0,'Each agent gets a role, goal and backstory that shape how it acts.','crewAI course'],
+ ['Tasks','multi',0,'A unit of work with a description, expected output and an assigned agent.','crewAI course'],
+ ['Crews','multi',0,'A group of agents and tasks run together as one process.','crewAI course'],
+ ['Delegation','multi',0,'An agent hands part of its work to another agent.','crewAI course'],
+ ['Memory','multi',0,'What agents remember across steps or runs.','crewAI course'],
+ ['crewAI tools','multi',0,'Tools are attached to specific agents or tasks.','crewAI course'],
+ ['Agent governance','gov',1,'Rules and monitoring that keep deployed agents safe and accountable.','Governing AI Agents'],
+ ['Data access','gov',0,'Controlling which data each agent can read or change.','Governing AI Agents'],
+ ['Audit trails','gov',0,'A record of what each agent did, so it can be checked later.','Governing AI Agents'],
+ ['Guardrails','gov',0,'Checks that stop an agent from producing or doing something unsafe.','Governing AI Agents'],
+ ['Monitoring','gov',0,'Watching agents in production for drift, errors and misuse.','Governing AI Agents'],
+ ['Compliance','gov',0,'Meeting legal and company rules for how data and AI are used.','Governing AI Agents'],
+ ['Safety limits','gov',0,'Hard boundaries on what an agent may do without a human.','Governing AI Agents']
+].map(([t,a,h,d,s],i)=>({i,t,a,h:!!h,d,s}));
+const EXTRA=[['Tool use','crewAI tools'],['Multi-agent patterns','Crews'],['Planning','Delegation'],['Evals','Monitoring'],['Tool use','Data access'],['Reflection','Guardrails'],['Autonomy levels','Safety limits'],['Memory','Data access'],['Agentic workflows','crewAI'],['crewAI','Agent governance'],['Error analysis','Audit trails'],['Reflection','Evals'],['Planning','Tool use'],['Tasks','Crews'],['Audit trails','Compliance'],['Guardrails','Safety limits']];
+const NEWNOTES=[['Prompt chaining','agents'],['ReAct loop','agents'],['Human in the loop','gov'],['Role prompting','multi'],['Hierarchical crews','multi'],['Access policies','gov'],['Cost tracking','gov'],['Sub-agents','agents']];
+const S=100,byName=t=>NOTES.find(x=>x.t===t),hubOf=a=>NOTES.find(m=>m.h&&m.a===a);
+let seed=42;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const inBrain=(x,y,z)=>(x/1.45)**2+(y/1.05)**2+(z/1.75)**2<.8;
+function place(n){const ar=AREAS.find(a=>a.id===n.a);if(n.h)return new THREE.Vector3(...ar.c).multiplyScalar(S);
+ for(let k=0;k<200;k++){const x=ar.c[0]+(rnd()-.5)*1.5,y=ar.c[1]+(rnd()-.5)*.7,z=ar.c[2]+(rnd()-.5)*.75;if(inBrain(x,y,z))return new THREE.Vector3(x,y,z).multiplyScalar(S)}
+ return new THREE.Vector3(...ar.c).multiplyScalar(S)}
+const links=[];
+function addLink(a,b){const mid=a.p.clone().add(b.p).multiplyScalar(.5);const bend=new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(a.p.distanceTo(b.p)*.35);
+ const curve=new THREE.QuadraticBezierCurve3(a.p,mid.add(bend),b.p);links.push({a,b,pts:curve.getPoints(28)})}
+NOTES.forEach(n=>n.p=place(n));
+NOTES.forEach(n=>{if(!n.h)addLink(hubOf(n.a),n)});
+EXTRA.forEach(([a,b])=>addLink(byName(a),byName(b)));
+
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x030303);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x030303,.0016);
+const cam=new THREE.PerspectiveCamera(50,1,1,3000);cam.position.set(250,110,220);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=110;ctl.maxDistance=900;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ctl.autoRotate=!reduce;ctl.autoRotateSpeed=.5;
+const composer=new THREE.EffectComposer(R);composer.addPass(new THREE.RenderPass(scene,cam));
+const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(256,256),1.15,.55,.05);composer.addPass(bloom);
+const ADD={transparent:true,depthWrite:false,blending:THREE.AdditiveBlending};
+
+// glow texture
+const gc=document.createElement('canvas');gc.width=gc.height=64;{const x=gc.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.18,'rgba(255,255,255,.85)');gr.addColorStop(.45,'rgba(255,255,255,.15)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64)}
+const tex=new THREE.CanvasTexture(gc);
+// brain surface as a function of direction
+function surf(dx,dy,dz){const h=dx<0?-1:1;const f=1+.05*Math.sin(dz*11+dy*7)*Math.sin(dy*9-dz*5)+.03*Math.sin(dx*17);
+ let x=dx*.72*f+h*.74,y=dy*1.05*f,z=dz*1.75*f;if(y<-.45)y=-.45+(y+.45)*.45;return [x*S,y*S,z*S]}
+function dir(u,th){const s=Math.sqrt(Math.max(0,1-u*u));return [s*Math.cos(th),u,s*Math.sin(th)]}
+// shell: woven filaments + faint dust on the surface
+{const P=[],C=[],gold=new THREE.Color('#ffb347'),pale=new THREE.Color('#ffe1a8');
+ for(let k=0;k<420;k++){let u=rnd()*2-1,th=rnd()*Math.PI*2,du=(rnd()-.5)*.05,dth=(rnd()-.5)*.08;const side=rnd()<.5?-1:1;
+  let prev=null;const steps=10+Math.floor(rnd()*14);
+  for(let i=0;i<steps;i++){u=Math.max(-.98,Math.min(.98,u+du));th+=dth;du+=(rnd()-.5)*.02;dth+=(rnd()-.5)*.03;
+   let [dx,dy,dz]=dir(u,th);dx=Math.abs(dx)*side;const p=surf(dx,dy,dz);
+   if(prev){P.push(...prev,...p);const c=gold.clone().lerp(pale,rnd()*.5).multiplyScalar(.16+.22*(i/steps));C.push(c.r,c.g,c.b,c.r,c.g,c.b)}prev=p}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+ scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,...ADD})));
+ const D=[];for(let i=0;i<5000;i++){const [dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(...surf(dx,dy,dz))}
+ for(let i=0;i<900;i++){const [dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(dx*.8*S,(-.62+dy*.3)*S,(-1.25+dz*.45)*S)}
+ const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(D,3));
+ scene.add(new THREE.Points(g2,new THREE.PointsMaterial({color:0xffc879,size:2.4,opacity:.45,map:tex,...ADD})))}
+// floating dust in the void
+const dust=(()=>{const D=[];for(let i=0;i<1800;i++){const r=260+rnd()*500,[dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(dx*r,dy*r*.7,dz*r)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffb347,size:3.2,opacity:.5,map:tex,...ADD}));scene.add(p);return p})();
+
+const colOf=n=>new THREE.Color(AREAS.find(a=>a.id===n.a).color);
+const neurons=new THREE.Group();scene.add(neurons);
+function makeNeuron(n){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:colOf(n),...ADD}));n.base=n.h?26:12;sp.scale.setScalar(n.base);sp.position.copy(n.p);sp.userData.n=n;n.sp=sp;neurons.add(sp)}
+NOTES.forEach(makeNeuron);
+
+// links as curved threads
+const hidden=new Set();const vis=n=>!hidden.has(n.a);
+let lineObj;
+function buildLines(hot){if(lineObj){scene.remove(lineObj);lineObj.geometry.dispose()}
+ const P=[],C=[];links.forEach(L=>{if(!vis(L.a)||!vis(L.b))return;const on=hot&&(L.a===hot||L.b===hot),dim=hot&&!on;const k=on?1.3:dim?.12:.42;
+  const ca=colOf(L.a).multiplyScalar(k),cb=colOf(L.b).multiplyScalar(k);
+  for(let i=0;i<L.pts.length-1;i++){const t=i/(L.pts.length-1),c=ca.clone().lerp(cb,t),p=L.pts[i],q=L.pts[i+1];P.push(p.x,p.y,p.z,q.x,q.y,q.z);C.push(c.r,c.g,c.b,c.r,c.g,c.b)}});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));
+ lineObj=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,...ADD}));scene.add(lineObj)}
+
+// light flowing along threads
+const pulses=[];
+for(let i=0;i<60;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,color:0xffffff,...ADD}));sp.scale.setScalar(6);scene.add(sp);pulses.push({sp,L:null,fwd:true,t:rnd(),v:.35+rnd()*.5})}
+function pickLink(p,start){const cand=links.filter(L=>vis(L.a)&&vis(L.b)&&(!start||L.a===start||L.b===start));if(!cand.length){p.L=null;return}
+ const L=cand[Math.floor(rnd()*cand.length)];p.L=L;p.fwd=start?L.a===start:rnd()<.5;p.t=0;p.sp.material.color=colOf(p.fwd?L.a:L.b).lerp(new THREE.Color(1,1,1),.55)}
+
+// labels
+const labWrap=document.getElementById('labels');const labs=[];
+function addLabel(text,pos,zone){const d=document.createElement('div');d.className='lbl'+(zone?' zone':'');d.textContent=text;labWrap.appendChild(d);labs.push({d,pos,zone:!!zone})}
+NOTES.filter(n=>n.h).forEach(n=>addLabel(n.t,n.p));
+ZONES.forEach(z=>addLabel(z.name,new THREE.Vector3(...z.c).multiplyScalar(S),true));
+
+// legend
+const lobesEl=document.getElementById('lobes');
+function renderLegend(){lobesEl.innerHTML=AREAS.map(a=>`<button class="lobe" data-a="${a.id}" aria-pressed="${!hidden.has(a.id)}"><span class="dot" style="background:${a.color};color:${a.color}"></span>${a.name}<small>${NOTES.filter(n=>n.a===a.id).length}</small></button>`).join('')}
+renderLegend();
+lobesEl.addEventListener('click',e=>{const b=e.target.closest('.lobe');if(!b)return;const id=b.dataset.a;hidden.has(id)?hidden.delete(id):hidden.add(id);
+ NOTES.forEach(n=>n.sp.visible=vis(n));renderLegend();buildLines(sel);pulses.forEach(p=>pickLink(p))});
+
+// interaction
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=document.getElementById('tip');
+let hover=null,sel=null,down=null;
+const linksOf=n=>links.filter(L=>L.a===n||L.b===n).map(L=>L.a===n?L.b:L.a);
+function hit(e){const r=cv.getBoundingClientRect();mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,cam);
+ const h=ray.intersectObjects(neurons.children.filter(s=>s.visible));return h.length?h[0].object.userData.n:null}
+cv.addEventListener('pointermove',e=>{const n=hit(e);if(n!==hover){hover=n;buildLines(n||sel)}
+ if(n){tip.style.display='block';tip.textContent=n.t+' · '+linksOf(n).length+' links';tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+10+'px';cv.style.cursor='pointer'}else{tip.style.display='none';cv.style.cursor=''}});
+cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<5){const n=hit(e);n?openNote(n):closeNote()}down=null});
+const noteEl=document.getElementById('note');let focusTo=null;
+function openNote(n){sel=n;const ar=AREAS.find(a=>a.id===n.a),ae=document.getElementById('nArea');
+ ae.textContent=ar.name+' · source: '+n.s;ae.style.color=ar.color;
+ document.getElementById('nTitle').textContent=n.t;document.getElementById('nText').textContent=n.d;
+ const ul=document.getElementById('nLinks');ul.innerHTML='';linksOf(n).forEach(m=>{const li=document.createElement('li'),b=document.createElement('button'),c=AREAS.find(a=>a.id===m.a).color;
+  b.innerHTML=`<span class="dot" style="background:${c};color:${c};width:8px;height:8px"></span>`;b.append(m.t);b.onclick=()=>openNote(m);li.append(b);ul.append(li)});
+ noteEl.classList.add('on');focusTo=n.p.clone();buildLines(n);fire(n)}
+function closeNote(){sel=null;noteEl.classList.remove('on');focusTo=new THREE.Vector3();buildLines(null)}
+document.getElementById('close').onclick=closeNote;
+function fire(n){pulses.slice(0,14).forEach(p=>pickLink(p,n))}
+
+// grow a new neuron
+let added=0;
+document.getElementById('add').onclick=()=>{const d=NEWNOTES[added%NEWNOTES.length];added++;
+ const n={i:NOTES.length,t:d[0]+(added>NEWNOTES.length?' '+Math.ceil(added/NEWNOTES.length):''),a:d[1],h:false,d:'A new idea added from a voice note or tutor session. (Sample.)',s:'Tutor session'};
+ n.p=place(n);NOTES.push(n);makeNeuron(n);n.sp.scale.setScalar(.1);n.grow=0;
+ const near=NOTES.filter(m=>m!==n&&!m.h&&m.a===n.a).sort((x,y)=>x.p.distanceTo(n.p)-y.p.distanceTo(n.p));
+ addLink(hubOf(n.a),n);if(near[0])addLink(near[0],n);
+ hidden.delete(n.a);NOTES.forEach(m=>m.sp.visible=vis(m));renderLegend();openNote(n)};
+const spin=document.getElementById('spin');
+spin.onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spin.textContent=ctl.autoRotate?'Pause':'Rotate';spin.setAttribute('aria-pressed',ctl.autoRotate)};
+if(reduce){spin.textContent='Rotate';spin.setAttribute('aria-pressed','false')}
+
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);composer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(w<700)cam.position.setLength(Math.min(820,360/Math.max(.45,w/h)))}
+addEventListener('resize',size);size();
+buildLines(null);pulses.forEach(p=>pickLink(p));
+
+const clock=new THREE.Clock(),v=new THREE.Vector3(),tmp=new THREE.Vector3();
+function loop(){const dt=Math.min(clock.getDelta(),.05),tm=clock.elapsedTime;
+ if(focusTo){ctl.target.lerp(focusTo,.06);if(ctl.target.distanceTo(focusTo)<.5)focusTo=null}
+ ctl.update();if(!reduce)dust.rotation.y+=dt*.01;
+ const focus=hover||sel,near=focus?linksOf(focus):[];
+ NOTES.forEach(n=>{let s=n.base*(1+.1*Math.sin(tm*2.2+n.i));if(n.grow!==undefined&&n.grow<1){n.grow=Math.min(1,n.grow+dt*.7);s*=n.grow*(1+.8*(1-n.grow))}
+  if(n===focus)s*=1.7;else if(focus&&!near.includes(n))s*=.7;n.sp.scale.setScalar(s)});
+ pulses.forEach(p=>{if(!p.L){pickLink(p);p.sp.visible=false;return}p.sp.visible=true;p.t+=dt*p.v*(reduce?.3:1);
+  if(p.t>=1){const end=p.fwd?p.L.b:p.L.a;rnd()<.75?pickLink(p,end):pickLink(p);return}
+  const pts=p.L.pts,f=(p.fwd?p.t:1-p.t)*(pts.length-1),i=Math.min(pts.length-2,Math.floor(f));tmp.lerpVectors(pts[i],pts[i+1],f-i);p.sp.position.copy(tmp)});
+ const W=innerWidth,H=innerHeight;labs.forEach(l=>{v.copy(l.pos).project(cam);l.ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;l.x=(v.x+1)/2*W;l.y=(1-v.y)/2*H});
+ labs.forEach(l=>{if(l.zone&&l.ok&&labs.some(o=>!o.zone&&o.ok&&Math.abs(o.x-l.x)<120&&Math.abs(o.y-l.y)<34))l.ok=false;l.d.style.display=l.ok?'block':'none';
+  if(l.ok)l.d.style.transform=`translate(${l.x}px,${l.y}px) translate(-50%,14px)`});
+ composer.render();requestAnimationFrame(loop)}
+loop();
+}
+</script>
+</body>
+</html>
