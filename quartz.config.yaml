@@ -19,13 +19,13 @@ configuration:
       code: IBM Plex Mono
     colors:
       lightMode: &brain
-        light: "#030303"
-        lightgray: "#2a2218"
-        gray: "#8d8270"
-        darkgray: "#d9cfbd"
-        dark: "#f3ead9"
-        secondary: "#ffb347"
-        tertiary: "#ff6a3d"
-        highlight: rgba(255, 179, 71, 0.12)
-        textHighlight: "#ffb34755"
+        light: "#000000"
+        lightgray: "#262626"
+        gray: "#8a8a8a"
+        darkgray: "#d4d4d4"
+        dark: "#f5f5f5"
+        secondary: "#ffffff"
+        tertiary: "#c9ced6"
+        highlight: rgba(255, 255, 255, 0.10)
+        textHighlight: "#ffffff40"
       darkMode: *brain

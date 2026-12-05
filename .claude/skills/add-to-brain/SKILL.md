@@ -63,7 +63,7 @@ Rules:
 
 ## 4. New topic areas
 
-If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a hex that stands out from the existing ones and reads on a black background), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
+If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a white, silver or grey hex, distinct from the existing area shades and clearly visible on black; the site and brain are black, white and silver), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
 
 ## 5. Check, then ask for approval
 

@@ -9,11 +9,11 @@
 <style>
 /* VOICE everyday learning, with sci-fi wonder
    IDEA a holographic AI mind: threads of light in a dark void, like a film's AI consciousness
-   PICTURE full-screen 3D brain woven from glowing gold filaments; notes as bright neurons; light flowing along links
-   COLOUR void #030303; gold #ffb347 lead, ember #ff6a3d and ice #7fd8ff for the other areas; HUD lines gold at low opacity
+   PICTURE full-screen 3D brain woven from glowing white and silver filaments; notes as bright neurons; light flowing along links
+   COLOUR void #000000; white/silver filaments; areas in silver shades: white #ffffff, cool steel #a9b8c8, warm pewter #c8bfae; HUD lines silver at low opacity
    TYPE Rajdhani display (HUD lettering) + Inter text
    LAYOUT canvas full bleed; title top-left, legend bottom-left, note panel right; phone: panels stack at bottom */
-:root{color-scheme:dark;--bg:#030303;--ink:#f3ead9;--mute:#b3a68e;--gold:#ffb347;--line:rgba(255,179,71,.28);--panel:rgba(8,6,3,.72)}
+:root{color-scheme:dark;--bg:#000000;--ink:#f5f5f5;--mute:#9a9a9a;--gold:#e6e9ee;--line:rgba(220,225,232,.26);--panel:rgba(6,6,6,.72)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
@@ -24,7 +24,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-se
 .panel::before{left:-2px;top:-2px;border-right:0;border-bottom:0}
 .panel::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
 #intro{left:16px;top:16px;max-width:340px;padding:18px 20px}
-h1{margin:0 0 6px;font:700 36px/1 Rajdhani,sans-serif;letter-spacing:.02em;color:#ffd79a}
+h1{margin:0 0 6px;font:700 36px/1 Rajdhani,sans-serif;letter-spacing:.02em;color:#ffffff}
 #intro p{margin:0;color:var(--mute);font-size:14px}
 #legend{left:16px;bottom:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;width:290px}
 .lobe{display:flex;align-items:center;gap:10px;background:none;border:1px solid transparent;border-radius:4px;color:var(--ink);font:600 16px Rajdhani,sans-serif;padding:6px 8px;min-height:40px;cursor:pointer;text-align:left}
@@ -34,22 +34,22 @@ h1{margin:0 0 6px;font:700 36px/1 Rajdhani,sans-serif;letter-spacing:.02em;color
 .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
 .lobe small{margin-left:auto;color:var(--mute);font:500 13px Inter,sans-serif}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.btn{flex:1;min-height:44px;border-radius:4px;border:1px solid var(--line);background:rgba(255,179,71,.06);color:var(--ink);font:700 16px Rajdhani,sans-serif;letter-spacing:.03em;cursor:pointer;padding:0 12px}
-.btn.primary{background:var(--gold);color:#120c03;border-color:var(--gold)}
+.btn{flex:1;min-height:44px;border-radius:4px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:700 16px Rajdhani,sans-serif;letter-spacing:.03em;cursor:pointer;padding:0 12px}
+.btn.primary{background:var(--gold);color:#000000;border-color:var(--gold)}
 .btn:hover{filter:brightness(1.15)}
 #note{right:16px;top:16px;width:300px;padding:18px 20px;display:none}
 #note.on{display:block}
 #note .area{font-size:12px;font-weight:600}
-#note h2{margin:4px 0 8px;font:700 28px/1.05 Rajdhani,sans-serif;color:#ffe2b0}
-#note p{margin:0 0 12px;color:#d9cfbd;font-size:14px}
+#note h2{margin:4px 0 8px;font:700 28px/1.05 Rajdhani,sans-serif;color:#ffffff}
+#note p{margin:0 0 12px;color:#d4d4d4;font-size:14px}
 #note ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
-#note li button{background:none;border:0;color:#ffcf85;font:inherit;padding:4px 0;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:32px;text-align:left}
+#note li button{background:none;border:0;color:#e6e9ee;font:inherit;padding:4px 0;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:32px;text-align:left}
 #note .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:4px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer}
-#tip{position:fixed;pointer-events:none;padding:6px 10px;border-radius:4px;background:rgba(8,6,3,.9);border:1px solid var(--line);font-size:13px;display:none;white-space:nowrap}
-.lbl{position:fixed;left:0;top:0;pointer-events:none;font:700 15px Rajdhani,sans-serif;letter-spacing:.04em;color:#fff3dc;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}
-.lbl.zone{font:500 13px Inter,sans-serif;color:#8d8270}
+#tip{position:fixed;pointer-events:none;padding:6px 10px;border-radius:4px;background:rgba(6,6,6,.9);border:1px solid var(--line);font-size:13px;display:none;white-space:nowrap}
+.lbl{position:fixed;left:0;top:0;pointer-events:none;font:700 15px Rajdhani,sans-serif;letter-spacing:.04em;color:#ffffff;text-shadow:0 0 8px #000,0 0 3px #000;white-space:nowrap}
+.lbl.zone{font:500 13px Inter,sans-serif;color:#8a8a8a}
 #hint{position:fixed;right:16px;bottom:16px;font-size:13px;color:var(--mute)}
-#sample{display:block;margin-top:8px;font-size:12px;color:#8d8270}
+#sample{display:block;margin-top:8px;font-size:12px;color:#8a8a8a}
 @media(max-width:700px){
 #intro{right:16px;max-width:none;padding:14px 16px}
 h1{font-size:28px}
@@ -98,9 +98,9 @@ h1{font-size:28px}
 <script>
 {
 const AREAS=[
- {id:'agents',name:'AI agents',color:'#ffb347',c:[0,.25,1.0]},
- {id:'multi',name:'Multi-agent systems',color:'#ff6a3d',c:[0,.75,-.05]},
- {id:'gov',name:'Governance and safety',color:'#7fd8ff',c:[0,.2,-1.15]}
+ {id:'agents',name:'AI agents',color:'#ffffff',c:[0,.25,1.0]},
+ {id:'multi',name:'Multi-agent systems',color:'#a9b8c8',c:[0,.75,-.05]},
+ {id:'gov',name:'Governance and safety',color:'#c8bfae',c:[0,.2,-1.15]}
 ];
 const ZONES=[{name:'Room to grow',c:[-1.05,-.25,.2]},{name:'Room to grow',c:[1.05,-.25,.2]}];
 const NOTES=[
@@ -144,8 +144,8 @@ EXTRA.forEach(([a,b])=>addLink(byName(a),byName(b)));
 
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x030303);
-const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x030303,.0016);
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x000000);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x000000,.0016);
 const cam=new THREE.PerspectiveCamera(50,1,1,3000);cam.position.set(250,110,220);
 const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.minDistance=110;ctl.maxDistance=900;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,7 +163,7 @@ function surf(dx,dy,dz){const h=dx<0?-1:1;const f=1+.05*Math.sin(dz*11+dy*7)*Mat
  let x=dx*.72*f+h*.74,y=dy*1.05*f,z=dz*1.75*f;if(y<-.45)y=-.45+(y+.45)*.45;return [x*S,y*S,z*S]}
 function dir(u,th){const s=Math.sqrt(Math.max(0,1-u*u));return [s*Math.cos(th),u,s*Math.sin(th)]}
 // shell: woven filaments + faint dust on the surface
-{const P=[],C=[],gold=new THREE.Color('#ffb347'),pale=new THREE.Color('#ffe1a8');
+{const P=[],C=[],gold=new THREE.Color('#c9ced6'),pale=new THREE.Color('#ffffff');
  for(let k=0;k<420;k++){let u=rnd()*2-1,th=rnd()*Math.PI*2,du=(rnd()-.5)*.05,dth=(rnd()-.5)*.08;const side=rnd()<.5?-1:1;
   let prev=null;const steps=10+Math.floor(rnd()*14);
   for(let i=0;i<steps;i++){u=Math.max(-.98,Math.min(.98,u+du));th+=dth;du+=(rnd()-.5)*.02;dth+=(rnd()-.5)*.03;
@@ -174,11 +174,11 @@ function dir(u,th){const s=Math.sqrt(Math.max(0,1-u*u));return [s*Math.cos(th),u
  const D=[];for(let i=0;i<5000;i++){const [dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(...surf(dx,dy,dz))}
  for(let i=0;i<900;i++){const [dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(dx*.8*S,(-.62+dy*.3)*S,(-1.25+dz*.45)*S)}
  const g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute(D,3));
- scene.add(new THREE.Points(g2,new THREE.PointsMaterial({color:0xffc879,size:2.4,opacity:.45,map:tex,...ADD})))}
+ scene.add(new THREE.Points(g2,new THREE.PointsMaterial({color:0xdde2e8,size:2.4,opacity:.45,map:tex,...ADD})))}
 // floating dust in the void
 const dust=(()=>{const D=[];for(let i=0;i<1800;i++){const r=260+rnd()*500,[dx,dy,dz]=dir(rnd()*2-1,rnd()*Math.PI*2);D.push(dx*r,dy*r*.7,dz*r)}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(D,3));
- const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffb347,size:3.2,opacity:.5,map:tex,...ADD}));scene.add(p);return p})();
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xc9ced6,size:3.2,opacity:.5,map:tex,...ADD}));scene.add(p);return p})();
 
 const colOf=n=>new THREE.Color(AREAS.find(a=>a.id===n.a).color);
 const neurons=new THREE.Group();scene.add(neurons);

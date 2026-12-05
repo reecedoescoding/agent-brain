@@ -13,9 +13,17 @@
 
 Tip: explaining it out loud is the learning. Claude only tidies, links and publishes.
 
-## Asking questions (tutor)
+## Asking questions while you watch (tutor)
 
-Coming in a later update. You'll be able to ask questions, get quizzed on notes that are fading, and save the useful parts of a session to the brain.
+1. Start the lesson on one screen (or tab).
+2. On the other, open a **Claude Code** session on `agent-brain`, the same way as above.
+3. Type `/model` and pick **Haiku**. It's fast and cheap, and good enough for explaining concepts. If answers feel too thin, switch to **Sonnet**.
+4. Say **"tutor"** (and what you're watching, e.g. "Agentic AI, module 1").
+5. Ask anything as it comes up. Type or dictate. You get a short answer first; say "deeper" for more.
+6. Now and then Claude asks you to explain something back in one sentence. That's your future note, in your words.
+7. When you're done, say **"save to brain"**. You get the usual summary and "Approve?" before anything is published.
+
+Say **"quiz me"** any time to be tested on your oldest notes.
 
 ## Optional: on your laptop
 

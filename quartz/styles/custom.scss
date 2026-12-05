@@ -4,8 +4,9 @@
 
 // Agent Brain: work-in-progress banner (shown until site.config.json has "launched": true)
 .wip-banner {
-  background: #ffb347;
-  color: #120c03;
+  background: #000000;
+  color: #ffffff;
+  border-bottom: 1px solid var(--brain-line);
   text-align: center;
   font-family: var(--headerFont);
   font-weight: 700;
@@ -19,22 +20,22 @@
   display: inline-block;
   margin: 0 0 1rem;
   padding: 0.15rem 0.6rem;
-  border: 1px solid rgba(255, 179, 71, 0.45);
+  border: 1px solid rgba(220, 225, 232, 0.45);
   border-radius: 4px;
   font-size: 0.8rem;
   color: var(--secondary);
 }
 
-// Agent Brain theme: holographic gold on a dark void (see docs/prototype/brain-prototype.html)
+// Agent Brain theme: white and silver on a black void (see docs/prototype/brain-prototype.html)
 :root {
-  --brain-line: rgba(255, 179, 71, 0.28);
-  --brain-gold: #ffb347;
-  --brain-ember: #ff6a3d;
+  --brain-line: rgba(220, 225, 232, 0.26);
+  --brain-silver: #c9ced6;
+  --brain-white: #ffffff;
 }
 
 body {
   background:
-    radial-gradient(ellipse at 70% -10%, rgba(255, 179, 71, 0.07), transparent 60%),
+    radial-gradient(ellipse at 70% -10%, rgba(255, 255, 255, 0.05), transparent 60%),
     var(--light);
 }
 
@@ -47,24 +48,25 @@ h4,
 }
 
 h1 {
-  color: #ffd79a;
+  color: var(--brain-white);
 }
 
 a.internal,
 a.external {
-  color: var(--brain-gold);
+  color: var(--brain-white);
   background-color: transparent;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 179, 71, 0.35);
+  text-decoration-color: rgba(255, 255, 255, 0.3);
   text-underline-offset: 3px;
 }
 
 a.internal:hover,
 a.external:hover {
-  color: var(--brain-ember);
+  color: var(--brain-silver);
+  text-decoration-color: var(--brain-silver);
 }
 
-// HUD frame: thin gold edge with corner brackets
+// HUD frame: thin silver edge with corner brackets
 .graph-container,
 .callout,
 .search-container .search-space {
@@ -81,7 +83,7 @@ a.external:hover {
   position: absolute;
   width: 10px;
   height: 10px;
-  border: 2px solid var(--brain-gold);
+  border: 2px solid var(--brain-silver);
   pointer-events: none;
 }
 
@@ -102,7 +104,7 @@ a.external:hover {
 }
 
 .graph-container {
-  background: rgba(255, 179, 71, 0.03);
+  background: rgba(255, 255, 255, 0.02);
 }
 
 hr {

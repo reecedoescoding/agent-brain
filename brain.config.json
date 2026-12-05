@@ -1,8 +1,8 @@
 {
   "slots": ["frontal", "parietal", "occipital", "left-temporal", "right-temporal", "cerebellum"],
   "areas": [
-    { "id": "ai-agents", "name": "AI agents", "colour": "#ffb347", "slot": "frontal" },
-    { "id": "multi-agent-systems", "name": "Multi-agent systems", "colour": "#ff6a3d", "slot": "parietal" },
-    { "id": "governance-and-safety", "name": "Governance and safety", "colour": "#7fd8ff", "slot": "occipital" }
+    { "id": "ai-agents", "name": "AI agents", "colour": "#ffffff", "slot": "frontal" },
+    { "id": "multi-agent-systems", "name": "Multi-agent systems", "colour": "#a9b8c8", "slot": "parietal" },
+    { "id": "governance-and-safety", "name": "Governance and safety", "colour": "#c8bfae", "slot": "occipital" }
   ]
 }
