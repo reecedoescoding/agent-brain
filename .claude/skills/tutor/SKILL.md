@@ -36,6 +36,10 @@ Rules:
 - When they explain something back well, note it as **understood**. Their own words are the best material for their notes.
 - If they say **"quiz me"**: pick 3–5 notes from `content/notes` with the oldest `last_reviewed`. Ask one question at a time, wait, then give short feedback. Note which ones they got right.
 
+## 2b. Personal and work details
+
+The owner may share their job or projects so you can tailor examples. Use them in the conversation. Never write them into notes: see "Keep the owner's work private" in add-to-brain. If they want you to remember them across sessions, point them to claude.ai → Settings → Profile (private to them, applies to every session); don't offer other storage.
+
 ## 3. Don't write during the session
 
 Don't create or edit files while tutoring. Keep a mental list of:
