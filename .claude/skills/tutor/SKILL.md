@@ -54,7 +54,8 @@ When they say **"save to brain"** (or "done", "that's it", "add this"):
 
 1. Ask the source in one line if you don't know it, offering the likely one.
 2. Follow the **add-to-brain** skill (`.claude/skills/add-to-brain/SKILL.md`) with **this conversation as the input**:
-   - Only ideas they explained back or agreed they understood. Their words go first; your explanations go in `[!claude]` callouts.
+   - Only ideas they explained back or agreed they understood. Write for a stranger; keep their meaning and opinions (see add-to-brain step 3).
    - `sources`: the course source **and** `[[tutor-sessions]]`; tags include `tutor-YYYY-MM-DD` (today).
    - Notes they got right in a quiz: set `last_reviewed` to today and list them as "Reviewed" in the summary table.
-3. As always: show the summary, ask **"Approve?"**, and only commit after they approve.
+3. Write the **session summary page** (add-to-brain step 5): what you covered, what they learnt, their questions, what's still to explore.
+4. Commit and push straight away (add-to-brain step 6), then show the summary.

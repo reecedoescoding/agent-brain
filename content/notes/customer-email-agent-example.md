@@ -4,24 +4,27 @@ area: ai-agents
 sources: ["[[agentic-ai-andrew-ng]]", "[[tutor-sessions]]"]
 tags: [tutor-2026-12-05, agents, example]
 created: 2026-12-05
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 draft: false
 assisted: true
 ---
 
 ## The idea
 
-Andrew Ng's example of an agentic app: email goes to an LLM, which calls an orders database tool; a second LLM step drafts the reply and calls a request-review tool; a human reviews it.
+A worked example from Andrew Ng's Agentic AI course: an agent that answers customer emails about orders.
 
-The human would need to do a manual check.
+1. A customer email arrives and goes to a language model (LLM).
+2. The model looks up the order with a tool that queries the orders database.
+3. A second model step drafts the reply.
+4. It calls a "request review" tool, and a person checks the draft before it is sent.
 
-The loop lives inside each LLM box. The model decides whether to query again or move on. The arrows show the order of the steps, not how many tool calls happen, so this is closer to a workflow with agent-like decisions inside each step.
+Each model step can loop on its own: the model decides whether to query again or move on. So the diagram shows the order of the steps, not how many tool calls happen. It is closer to a fixed workflow with agent-like decisions inside each step than to a fully free agent.
 
-When the order isn't found, stop. Don't guess and don't keep retrying. Hand over to the person with: the order number searched, the result (no record), and a draft marked "unverified" if you want one. Retrying a few times only helps if the database was briefly unavailable.
+What if the order isn't found? Stop. Don't guess, and don't keep retrying. Hand over to a person with the order number searched, the result (no record) and, if useful, a draft clearly marked "unverified". Retrying a few times only helps if the database was briefly unavailable.
 
 ## Why it matters
 
-It shows the pattern: model, tools, and a human gate before anything goes out. The same shape works for invoice intake and terms-and-conditions drafts.
+It shows a pattern that fits many business tasks: a model, a few tools, and a person who approves before anything goes out. The same shape works for processing invoices or drafting promotion T&Cs (see [[code-or-the-model]]).
 
 ## Links
 

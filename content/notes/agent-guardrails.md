@@ -4,25 +4,27 @@ area: ai-agents
 sources: ["[[agentic-ai-andrew-ng]]", "[[tutor-sessions]]"]
 tags: [tutor-2026-12-05, agents, safety]
 created: 2026-12-05
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 draft: false
 assisted: true
 ---
 
 ## The idea
 
-A hard limit, such as a maximum number of steps, stops an agent loop from running forever. Logs show why a run went wrong.
+A guardrail is a limit that stops an AI agent doing too much on its own. The simplest is a hard cap on the number of steps, so the agent can't loop forever. The other half is a log, so you can see why a run went wrong.
 
-If a loop ran 40 steps and then stopped unfinished, the hard limit did its job. The question is why it ran that long. Two things to check:
+(An AI agent works in a loop: it picks a step, often calls a tool such as a search or a database query, reads the result and decides what to do next. See [[agentic-workflow-loop]].)
 
-- The limit may be set too high. A lower cap, or a rule like "stop after 3 steps with no new progress", would stop it sooner.
-- The loop may be repeating a tool call, or retrying the same error.
+Say an agent ran 40 steps and stopped without finishing. The cap did its job: it stopped the run and the cost. The real question is why it took so long. Two things to check:
 
-Log each step: the tool called, its inputs, the output or error, the model's stated reason, and the running step count and cost. The logs show the pattern before you change the limit or the instructions.
+- The cap may be too high. A lower cap, or a rule such as "stop after 3 steps with no new progress", would end it sooner.
+- The agent may be stuck: calling the same tool again and again, or retrying the same error.
+
+To find out which, log every step: the tool called, its inputs, the output or error, the model's stated reason, and the running step count and cost. Read the logs before you change the cap or the instructions.
 
 ## Why it matters
 
-Without a limit, a loop can keep calling tools and spending money. Logs turn a vague "it didn't work" into a specific cause you can fix.
+Every step calls a paid model and often a real system. Without a cap, a confused agent keeps spending money and touching systems. Logs turn a vague "it didn't work" into a specific cause you can fix.
 
 ## Links
 

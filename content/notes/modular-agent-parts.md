@@ -4,23 +4,30 @@ area: ai-agents
 sources: ["[[agentic-ai-andrew-ng]]", "[[tutor-sessions]]"]
 tags: [tutor-2026-12-05, agents, design]
 created: 2026-12-05
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 draft: false
 assisted: true
 ---
 
 ## The idea
 
-To add a new data source to an agent, change the tool it has access to and leave the model alone.
+An AI agent is built from separate parts that you can change one at a time:
 
-An agent is built from separate parts: the model, the tools it can call, its instructions, and any memory. You can swap one part without rebuilding the rest. Two things to get right when you add a tool:
+- the **model**: the language model (LLM) that does the reasoning;
+- the **tools** it can call: a search, a database, an API;
+- its **instructions**: the prompt that sets its job and rules;
+- any **memory**: what it keeps between steps or runs.
 
-- The tool's name and description matter. The model chooses tools from them, so a vague description means it won't call the tool when it should. Write it like an API doc for a colleague.
-- Give the tool read-only access unless it needs to write.
+For example, to give an agent a new data source, add or change a tool and leave the model alone.
+
+Two things to get right when you add a tool:
+
+- **Name and description.** The model picks tools by reading them. A vague description means it won't call the tool when it should. Write it like API documentation for a colleague.
+- **Permissions.** Give the tool read-only access unless it needs to write.
 
 ## Why it matters
 
-It's like an internal API: the service can change its internals if the contract stays the same. Swapping a cheaper model in for a simple step, or adding a tool, saves rebuilding the whole agent.
+It works like a well-designed internal API: a service can change inside as long as its contract stays the same. You can swap in a cheaper model for a simple step, or add a tool, without rebuilding the whole agent.
 
 ## Links
 

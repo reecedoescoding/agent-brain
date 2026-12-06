@@ -2,7 +2,7 @@
 
 The owner's growing "second brain": an Obsidian vault (`content/`) published as a website by Quartz v5 (the rest of the repo). Notes are one idea each, organised by topic area, linked to each other. Use UK English.
 
-- **Adding to the brain:** use the `add-to-brain` skill. Never commit without the owner's approval of the summary.
+- **Adding to the brain:** use the `add-to-brain` skill. Notes can always be committed and pushed straight away (owner's standing approval); show the summary afterwards. Study sessions also get an AI-written summary page in `content/sessions/`.
 - **Studying live:** the `tutor` skill (questions while watching a lesson, then "save to brain"). Meant to run on Haiku (`/model`).
 - **Look:** cyan-blue JARVIS-style HUD on near-black (site and brain). Fonts: Rajdhani (site title and headings), Inter (text), IBM Plex Mono (small labels). Areas are told apart by cyan/blue shades in `brain.config.json`. Every non-home page has a brain icon that links back to the 3D brain.
 - **Notes are public:** write them so a stranger understands each note on its own (see the "Write for a stranger" rule in the add-to-brain skill).

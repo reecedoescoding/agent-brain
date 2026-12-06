@@ -4,24 +4,25 @@ area: ai-agents
 sources: ["[[agentic-ai-andrew-ng]]", "[[tutor-sessions]]"]
 tags: [tutor-2026-12-05, agents, design]
 created: 2026-12-05
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-06
 draft: false
 assisted: true
 ---
 
 ## The idea
 
-For a promotion terms-and-conditions agent: fetching the facts and checking the draft are code; the model only writes the wording.
+When you build an AI agent, decide for each step whether ordinary code or the language model should do it. Code handles facts and checks. The model handles messy text and writing.
 
-Split each step by what it needs. Fixed data retrieval and rule checks are code, because they're testable and cheap. Reading messy text and writing clear sentences is where the model earns its place.
+- **Code:** fetching fixed data, calculations and rule checks. Cheap, fast, testable, and the same answer every time.
+- **Model:** understanding unstructured text and writing clear sentences. This is where it earns its cost.
 
-In the T&C agent, the facts (dates, values, eligibility) come from the backend by code, not from the model. Code also checks the draft: dates match the config, amounts match, required clauses are present, and no placeholders are left.
+**Example 1: drafting the terms and conditions (T&Cs) for a promotion.** Code fetches the facts (dates, amounts, who is eligible) from the system where the promotion is set up. The model writes the wording. Then code checks the draft: the dates and amounts match the set-up, the required clauses are there, and no placeholder text is left.
 
-In the invoice agent, PDF-to-text and the arithmetic checks (quantity × unit price = line total, due date after invoice date) are code. The model only extracts the fields.
+**Example 2: reading supplier invoices.** Code turns the PDF into text and checks the arithmetic (quantity × unit price = line total; the due date is after the invoice date). The model only pulls out the fields, such as the supplier name and invoice number.
 
 ## Why it matters
 
-Most errors come from the model being trusted with facts it should have been given. Keeping facts and checks in code removes that error source and makes the agent easier to test.
+Many agent errors come from trusting the model with facts it should have been given. Keep the facts and checks in code and that source of error goes away. The agent also becomes easier to test.
 
 ## Links
 

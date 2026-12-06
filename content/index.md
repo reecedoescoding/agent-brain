@@ -12,6 +12,10 @@ Every note is one idea, and every link connects two ideas. Explore the brain abo
 - [[multi-agent-systems|Multi-agent systems]] — agents with roles, sharing the work
 - [[governance-and-safety|Governance and safety]] — keeping agents accountable
 
+## Study sessions
+
+After each session, the AI tutor writes a summary of what I learnt: [[sessions/index|all study sessions]].
+
 ## Where these ideas come from
 
 - [[agentic-ai-andrew-ng|Agentic AI with Andrew Ng]]

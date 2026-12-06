@@ -1,6 +1,6 @@
 ---
 name: add-to-brain
-description: Turn rough input (a dictated or typed summary, voice transcript, bullets, clipped article, tutor chat, pasted text) into one-idea linked notes in content/notes, then commit and push after the owner approves. Use when the owner says "add to brain", "save this to the brain", or pastes something they've learnt.
+description: Turn rough input (a dictated or typed summary, voice transcript, bullets, clipped article, tutor chat, pasted text) into one-idea linked notes in content/notes, then commit and push straight away; for study sessions also write a session summary page. Use when the owner says "add to brain", "save this to the brain", or pastes something they've learnt.
 ---
 
 # Add to brain
@@ -53,15 +53,8 @@ Rules:
   - Introduce every example in full ("Say you're building an agent that drafts the terms and conditions for a promotion…"), never as a reference only the owner knows ("in the T&C agent").
   - No study notes to self ("check the video's wording", "the course may call it…"). Put those in the chat, not the note.
   - Prefer short sentences, bullet steps and bold labels for lists of options.
-- **The owner's ideas and voice.** Keep their meaning, and their phrasing where it already reads clearly to a stranger. When a line only makes sense in context, rewrite it as a full sentence. Their opinions go in `## My take`, in the first person. Show any rewritten owner line in the approval summary so nothing changes silently.
-- **Anything you add** beyond what they said (an explanation, an example, a correction) goes in a callout during review, so they can see it:
-
-  ```markdown
-  > [!claude] Added by Claude
-  > Your addition here.
-  ```
-
-  If they said something wrong, don't silently fix it: put the correction in one of these callouts.
+- **The owner's ideas and voice.** Keep their meaning, and their phrasing where it already reads clearly to a stranger. When a line only makes sense in context, rewrite it as a full sentence. Their opinions go in `## My take`, in the first person. List any rewritten owner line in the summary you show after publishing, so nothing changes silently.
+- **Anything you add** beyond what they said (an explanation, an example, a correction) goes straight into the note as plain text, and the note gets `assisted: true`. List each addition in the summary you show after publishing. If they said something wrong, fix it, and say so in that summary.
 - **Link generously** with `[[note-name]]`: to related notes, to the area hub (`[[ai-agents]]` etc.) and to the source. Every new note links to at least one existing note.
 - **Keep the owner's work private.** The site and repo are public. Never name the owner's employer, colleagues or other people, clients or partner companies, or **internal** tools, apps, projects and systems (names only their workplace uses). Describe those generically: "an internal promotions QA app", "a third-party sportsbook provider". Well-known public products are fine to name (e.g. Zendesk, Jira, Postgres, n8n, Docker).
 - **Never paste course material verbatim** (transcripts, slides, code). Short quotes only, with attribution.
@@ -72,24 +65,35 @@ Rules:
 
 If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a cyan, blue or teal hex, distinct from the existing area shades and clearly visible on near-black; the site and brain are a cyan-blue HUD), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
 
-## 5. Check, then ask for approval
+## 5. Session summary (study sessions only)
 
-1. Run `node scripts/check-notes.mjs`. Fix every **error**. Fix warnings you caused.
-2. Show a short summary:
+If the input came from a study session (a tutor chat, or the owner's summary of a lesson they just did), also write `content/sessions/YYYY-MM-DD-<short-topic>.md`. One page per session; if one exists for today and the same topic, update it.
 
-   | | Note | Area | Links |
-   |---|---|---|---|
-   | New | Tool use | AI agents | agentic-workflows, planning |
-   | Updated | Reflection | AI agents | +tool-use |
+```yaml
+---
+title: "5 Dec 2026: How AI agents work"   # date, then the session's theme
+date: YYYY-MM-DD
+sources: ["[[agentic-ai-andrew-ng]]"]    # the course or source studied
+tags: [session]
+assisted: true
+---
+```
 
-   Then list new areas (if any) and **what you added** (the `[!claude]` callouts, one line each). End with: **"Approve?"**
-3. Wait. If they ask for changes, make them and show the summary again.
+Body, written for a stranger, in this order:
 
-## 6. On approval: publish
+1. A one-line note in italics: *Written by Claude at the end of the session: a summary of what we covered and learnt.*
+2. `## What we covered`: one or two sentences: the lesson or topic, and how the session went (e.g. questions while watching, then a quiz).
+3. `## What I learnt`: one bullet per idea, one sentence each, linking the note: `- **[[note-name|Title]]**: …`.
+4. `## How it fits together`: a short paragraph that connects the ideas into one story.
+5. `## Questions that came up`: the owner's main questions and the short answers.
+6. `## Still to explore`: open questions, things to check in the course, next topics.
 
-1. For every note that has a `[!claude]` callout: merge the callout text into the note as plain text (or drop it if the owner rejected it), remove the callout, and set `assisted: true`.
-2. Run `node scripts/check-notes.mjs` again; it must say `0 errors`.
-3. Commit and push:
+The same privacy and no-verbatim rules apply. Add the session to `content/sessions/index.md` (newest first): `- [[<file-name>|<title>]]`.
+
+## 6. Check and publish
+
+1. Run `node scripts/check-notes.mjs`. Fix every **error**. Fix warnings you caused. It must say `0 errors`.
+2. Commit and push straight away. The owner has said notes can always be committed; they review on the live site and ask for changes afterwards.
 
    ```bash
    git add content brain.config.json
@@ -100,5 +104,13 @@ If an idea doesn't fit an existing area in `brain.config.json`, **propose** a ne
    The site deploys only from `main`. In a cloud session you are usually on a `claude/…` branch:
    - push that branch, then try to fast-forward `main` to it and push `main` (`git push origin HEAD:main`);
    - **if pushing `main` is refused**, open a pull request into `main` (`gh pr create --fill` if `gh` works, otherwise give the owner the compare link `https://github.com/<owner>/agent-brain/compare/main...<branch>`) and tell them to tap **Merge** in the GitHub app. Don't say it's live until it's merged.
+3. Show a short summary:
+
+   | | Note | Area | Links |
+   |---|---|---|---|
+   | New | Tool use | AI agents | agentic-workflows, planning |
+   | Updated | Reflection | AI agents | +tool-use |
+
+   Then list new areas (if any), **what you added** beyond the owner's words (one line each), any owner line you rewrote (before → after), and the session page if you wrote one. If they ask for changes, make them and publish again.
 4. Delete any `inbox/` files you processed. Never commit `inbox/`.
 5. Once it's on `main`, tell the owner it's live in about a minute, with the link to each new note: `https://<site>/notes/<name>` (the site address is `baseUrl` in `quartz.config.yaml`).
