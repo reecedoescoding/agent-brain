@@ -23,7 +23,11 @@ function walkMarkdown(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.name.startsWith(".")) return []
     const fullPath = path.join(dir, entry.name)
-    return entry.isDirectory() ? walkMarkdown(fullPath) : entry.name.endsWith(".md") ? [fullPath] : []
+    return entry.isDirectory()
+      ? walkMarkdown(fullPath)
+      : entry.name.endsWith(".md")
+        ? [fullPath]
+        : []
   })
 }
 

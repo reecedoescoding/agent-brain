@@ -24,9 +24,24 @@ const today = new Date("2026-12-06T12:00:00Z")
 
 test("sorts oldest/weakest last_reviewed first and excludes drafts", () => {
   const dir = makeVault({
-    "fresh.md": note({ title: "Fresh", area: "ai-agents", created: "2026-12-01", last_reviewed: "2026-12-05" }),
-    "fading.md": note({ title: "Fading", area: "ai-agents", created: "2026-11-01", last_reviewed: "2026-12-01" }),
-    "oldest.md": note({ title: "Oldest", area: "ai-agents", created: "2026-09-15", last_reviewed: "2026-10-01" }),
+    "fresh.md": note({
+      title: "Fresh",
+      area: "ai-agents",
+      created: "2026-12-01",
+      last_reviewed: "2026-12-05",
+    }),
+    "fading.md": note({
+      title: "Fading",
+      area: "ai-agents",
+      created: "2026-11-01",
+      last_reviewed: "2026-12-01",
+    }),
+    "oldest.md": note({
+      title: "Oldest",
+      area: "ai-agents",
+      created: "2026-09-15",
+      last_reviewed: "2026-10-01",
+    }),
     "secret-draft.md": note({
       title: "Secret Draft",
       area: "ai-agents",
@@ -60,8 +75,18 @@ test("falls back to created when last_reviewed is missing", () => {
 
 test("respects limit and area filters", () => {
   const dir = makeVault({
-    "a1.md": note({ title: "A1", area: "ai-agents", created: "2026-10-01", last_reviewed: "2026-10-01" }),
-    "a2.md": note({ title: "A2", area: "ai-agents", created: "2026-11-01", last_reviewed: "2026-11-01" }),
+    "a1.md": note({
+      title: "A1",
+      area: "ai-agents",
+      created: "2026-10-01",
+      last_reviewed: "2026-10-01",
+    }),
+    "a2.md": note({
+      title: "A2",
+      area: "ai-agents",
+      created: "2026-11-01",
+      last_reviewed: "2026-11-01",
+    }),
     "m1.md": note({
       title: "M1",
       area: "multi-agent-systems",
@@ -85,7 +110,12 @@ test("handles empty or missing notes directory and missing or invalid dates grac
 
   const dir = makeVault({
     "no-dates.md": note({ title: "No Dates", area: "ai-agents" }),
-    "bad-date.md": note({ title: "Bad Date", area: "ai-agents", created: "not-a-date", last_reviewed: "2026-99-99" }),
+    "bad-date.md": note({
+      title: "Bad Date",
+      area: "ai-agents",
+      created: "not-a-date",
+      last_reviewed: "2026-99-99",
+    }),
   })
   const queue = buildReviewQueue(dir, { today })
   assert.equal(queue.length, 2)

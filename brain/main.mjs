@@ -35,7 +35,8 @@ const smooth = (a, b, x) => {
 /** A point on the cerebrum's surface for a unit direction (dx picks the hemisphere). */
 function cortex(dx, dy, dz) {
   const h = dx < 0 ? -1 : 1
-  const f = 1 + 0.05 * Math.sin(dz * 11 + dy * 7) * Math.sin(dy * 9 - dz * 5) + 0.03 * Math.sin(dx * 17)
+  const f =
+    1 + 0.05 * Math.sin(dz * 11 + dy * 7) * Math.sin(dy * 9 - dz * 5) + 0.03 * Math.sin(dx * 17)
   const front = Math.max(0, dz)
   const back = Math.max(0, -dz)
   let x = dx * 0.72 * f * (1 - 0.14 * front) + h * 0.74 * (1 - 0.1 * front)
@@ -67,7 +68,8 @@ function createBrain(root, data) {
   const resultsEl = $(".brain-results")
   const areasEl = $(".brain-areas")
   const abort = new AbortController()
-  const on = (el, ev, fn, opts) => el && el.addEventListener(ev, fn, { ...opts, signal: abort.signal })
+  const on = (el, ev, fn, opts) =>
+    el && el.addEventListener(ev, fn, { ...opts, signal: abort.signal })
 
   const coarse = matchMedia("(pointer: coarse)").matches
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -97,15 +99,22 @@ function createBrain(root, data) {
       seen.add(key)
       const r = rng(key)
       const mid = n.p.clone().add(m.p).multiplyScalar(0.5)
-      const bend = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(n.p.distanceTo(m.p) * 0.35)
+      const bend = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(
+        n.p.distanceTo(m.p) * 0.35,
+      )
       const pts = new THREE.QuadraticBezierCurve3(n.p, mid.add(bend), m.p).getPoints(28)
       links.push({ a: n, b: m, pts })
     }
   }
-  const neighbours = (n) => links.filter((L) => L.a === n || L.b === n).map((L) => (L.a === n ? L.b : L.a))
+  const neighbours = (n) =>
+    links.filter((L) => L.a === n || L.b === n).map((L) => (L.a === n ? L.b : L.a))
 
   // renderer, camera, controls, bloom
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: "high-performance" })
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !coarse,
+    powerPreference: "high-performance",
+  })
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2))
   renderer.setClearColor(0x000000)
   const scene = new THREE.Scene()
@@ -152,11 +161,18 @@ function createBrain(root, data) {
   const pointsMesh = (P, colour, size, opacity) => {
     const g = new THREE.BufferGeometry()
     g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3))
-    return new THREE.Points(g, new THREE.PointsMaterial({ color: colour, size, opacity, map: tex, ...ADD }))
+    return new THREE.Points(
+      g,
+      new THREE.PointsMaterial({ color: colour, size, opacity, map: tex, ...ADD }),
+    )
   }
   const deep = new THREE.Color("#475569")
   const white = new THREE.Color("#cbd5e1")
-  const shade = (k) => deep.clone().lerp(white, rnd() * 0.5).multiplyScalar(k)
+  const shade = (k) =>
+    deep
+      .clone()
+      .lerp(white, rnd() * 0.5)
+      .multiplyScalar(k)
 
   // cerebrum: woven filaments over both hemispheres, plus dust on the surface
   {
@@ -249,7 +265,11 @@ function createBrain(root, data) {
   scene.add(neurons)
   for (const n of nodes) {
     const sp = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: tex, color: n.colour.clone().multiplyScalar(n.strength * (n.hub ? 0.9 : coarse ? 0.8 : 0.6)), ...ADD }),
+      new THREE.SpriteMaterial({
+        map: tex,
+        color: n.colour.clone().multiplyScalar(n.strength * (n.hub ? 0.9 : coarse ? 0.8 : 0.6)),
+        ...ADD,
+      }),
     )
     n.base = n.hub ? 22 : 10
     sp.scale.setScalar(n.base)
@@ -364,7 +384,9 @@ function createBrain(root, data) {
       : n.excerpt
     const ul = $(".brain-preview-links")
     ul.innerHTML = ""
-    for (const m of neighbours(n).sort((x, y) => Number(y.hub) - Number(x.hub) || x.title.localeCompare(y.title))) {
+    for (const m of neighbours(n).sort(
+      (x, y) => Number(y.hub) - Number(x.hub) || x.title.localeCompare(y.title),
+    )) {
       const li = document.createElement("li")
       const b = document.createElement("button")
       b.type = "button"
@@ -414,7 +436,10 @@ function createBrain(root, data) {
     if (!q) return
     const hits = nodes
       .filter((n) => n.title.toLowerCase().includes(q) || n.excerpt.toLowerCase().includes(q))
-      .sort((a, b) => Number(b.title.toLowerCase().includes(q)) - Number(a.title.toLowerCase().includes(q)))
+      .sort(
+        (a, b) =>
+          Number(b.title.toLowerCase().includes(q)) - Number(a.title.toLowerCase().includes(q)),
+      )
       .slice(0, 6)
     if (!hits.length) {
       const li = document.createElement("li")
@@ -544,7 +569,10 @@ function createBrain(root, data) {
   const ro = new ResizeObserver(layout)
   ro.observe(root)
   layout()
-  if (narrow()) camera.position.setLength(Math.min(700, 300 / Math.max(0.45, root.clientWidth / root.clientHeight)))
+  if (narrow())
+    camera.position.setLength(
+      Math.min(700, 300 / Math.max(0.45, root.clientWidth / root.clientHeight)),
+    )
 
   buildLines(null)
   pulses.forEach((p) => pickLink(p))
@@ -569,7 +597,8 @@ function createBrain(root, data) {
     if (zoomTo) {
       const off = camera.position.clone().sub(controls.target)
       const len = off.length()
-      if (len > zoomTo + 1) camera.position.copy(controls.target).add(off.setLength(len + (zoomTo - len) * 0.06))
+      if (len > zoomTo + 1)
+        camera.position.copy(controls.target).add(off.setLength(len + (zoomTo - len) * 0.06))
       else zoomTo = null
     }
     controls.update()
@@ -626,7 +655,8 @@ function createBrain(root, data) {
       l.x = Math.max(half + 8, Math.min(W - half - 8, l.x))
     }
     // hide labels that collide with a more important one (focus > hub > note > zone)
-    const rank = (l) => (l.node && l.node === focus ? 3 : l.kind === "hub" ? 2 : l.kind === "note" ? 1 : 0)
+    const rank = (l) =>
+      l.node && l.node === focus ? 3 : l.kind === "hub" ? 2 : l.kind === "note" ? 1 : 0
     const shown = labels.filter((l) => l.ok).sort((a, b) => rank(b) - rank(a))
     const kept = []
     for (const l of shown) {
