@@ -44,7 +44,28 @@ function excerptOf(body, titles) {
   return text
 }
 
+/** Throws a clear error if brain.config.json cannot be laid out on the brain's lobes. */
+export function validateBrainConfig(config) {
+  const slots = config.slots ?? Object.keys(SLOTS)
+  if (config.areas.length > slots.length) {
+    throw new Error(
+      `brain.config.json: more areas (${config.areas.length}) than slots (${slots.length}). Add a slot or remove an area.`,
+    )
+  }
+  const used = new Map()
+  for (const a of config.areas) {
+    if (!slots.includes(a.slot)) {
+      throw new Error(`brain.config.json: area "${a.id}" uses slot "${a.slot}", which is not in slots (${slots.join(", ")}).`)
+    }
+    if (used.has(a.slot)) {
+      throw new Error(`brain.config.json: areas "${used.get(a.slot)}" and "${a.id}" both use slot "${a.slot}".`)
+    }
+    used.set(a.slot, a.id)
+  }
+}
+
 export function buildBrainData(contentDir, config) {
+  validateBrainConfig(config)
   const files = walk(contentDir).map((file) => {
     const rel = path.relative(contentDir, file).split(path.sep).join("/")
     const parsed = matter(fs.readFileSync(file, "utf8"))

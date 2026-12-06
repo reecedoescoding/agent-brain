@@ -124,3 +124,22 @@ test("brain data: notes, excerpts, links, hubs; drafts left out", () => {
   assert.equal(data.areas[0].colour, "#ffffff")
   assert.ok(Array.isArray(data.slots) && data.slots.includes("cerebellum"))
 })
+
+test("config guard: too many areas, shared slots and unknown slots are rejected", () => {
+  const dir = vault({})
+  const area = (id, slot) => ({ id, name: id, colour: "#ffffff", slot })
+  const slots = ["frontal", "parietal"]
+  assert.throws(
+    () => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "parietal"), area("c", "frontal")] }),
+    /more areas \(3\) than slots \(2\)/,
+  )
+  assert.throws(
+    () => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "frontal")] }),
+    /"a" and "b" both use slot "frontal"/,
+  )
+  assert.throws(
+    () => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "nowhere")] }),
+    /area "b" uses slot "nowhere".*not in slots/,
+  )
+  assert.doesNotThrow(() => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "parietal")] }))
+})
