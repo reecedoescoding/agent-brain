@@ -31,14 +31,17 @@
 ### Task 1: Update Quartz theme tokens and typography (`quartz.config.yaml`)
 
 **Files:**
+
 - Modify: `quartz.config.yaml:13-37`
 
 **Interfaces:**
+
 - Produces: Quartz CSS custom properties (`--light`, `--lightgray`, `--gray`, `--darkgray`, `--dark`, `--secondary`, `--tertiary`, `--highlight`, `--textHighlight`, `--titleFont`, `--headerFont`, `--bodyFont`, `--codeFont`).
 
 - [ ] **Step 1: Update typography and colour tokens in `quartz.config.yaml`**
 
 Set:
+
 - `typography.title`: `name: Space Grotesk`, `weights: [500, 600, 700]`
 - `typography.header`: `name: Space Grotesk`, `weights: [500, 600, 700]`
 - `typography.body`: `Inter`
@@ -71,16 +74,19 @@ git commit -m "theme: switch to Obsidian & Bioluminescence palette and Space Gro
 ### Task 2: Update 3D brain lobe colours and smoked-silver shell (`brain.config.json` & `brain/main.mjs`)
 
 **Files:**
+
 - Modify: `brain.config.json`
 - Modify: `brain/main.mjs`
 
 **Interfaces:**
+
 - Consumes: `brain.config.json` area colours read by `scripts/build-brain.mjs` into `brain-data.json`
 - Produces: Smoked-silver 3D brain shell on `#080a0f` void with distinct cyan/amber/emerald lobes
 
 - [ ] **Step 1: Update area colours in `brain.config.json`**
 
 Set:
+
 - `ai-agents`: `"colour": "#38bdf8"`
 - `multi-agent-systems`: `"colour": "#f59e0b"`
 - `governance-and-safety`: `"colour": "#34d399"`
@@ -88,6 +94,7 @@ Set:
 - [ ] **Step 2: Update scene background, fog, and shell filament/dust colours in `brain/main.mjs`**
 
 Replace old cyan shell colours with Obsidian & Smoked Silver:
+
 - `scene.background = new THREE.Color(0x080a0f)`
 - `scene.fog = new THREE.FogExp2(0x080a0f, 0.0016)`
 - Shell filament shades: `deep = new THREE.Color("#475569")`, `white = new THREE.Color("#cbd5e1")`
@@ -111,9 +118,11 @@ git commit -m "brain: obsidian void, smoked-silver shell, and distinct multi-hue
 ### Task 3: Refine HUD styling and editorial reading pages (`quartz/styles/custom.scss`)
 
 **Files:**
+
 - Modify: `quartz/styles/custom.scss`
 
 **Interfaces:**
+
 - Consumes: Quartz CSS variables from Task 1 (`--light`, `--lightgray`, `--gray`, `--darkgray`, `--dark`, `--secondary`, `--tertiary`, `--titleFont`, `--headerFont`, `--bodyFont`, `--codeFont`).
 
 - [ ] **Step 1: Update root tokens, WIP banner, body backdrop, and links in `quartz/styles/custom.scss`**
@@ -154,6 +163,7 @@ git commit -m "style: obsidian editorial reading pages and refined 3D brain HUD"
 ### Task 4: Sync visual documentation in `CLAUDE.md` and `add-to-brain/SKILL.md`
 
 **Files:**
+
 - Modify: `CLAUDE.md`
 - Modify: `.claude/skills/add-to-brain/SKILL.md` (Step 4: New topic areas colour guidance)
 

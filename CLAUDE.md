@@ -4,7 +4,7 @@ The owner's growing "second brain": an Obsidian vault (`content/`) published as 
 
 - **Adding to the brain:** use the `add-to-brain` skill. Notes can always be committed and pushed straight away (owner's standing approval); show the summary afterwards. Study sessions also get an AI-written summary page in `content/sessions/`.
 - **Studying live:** the `tutor` skill (questions while watching a lesson, then "save to brain"). Meant to run on Haiku (`/model`).
-- **Look:** cyan-blue JARVIS-style HUD on near-black (site and brain). Fonts: Rajdhani (site title and headings), Inter (text), IBM Plex Mono (small labels). Areas are told apart by cyan/blue shades in `brain.config.json`. Every non-home page has a brain icon that links back to the 3D brain.
+- **Look:** Obsidian & Bioluminescence — neutral obsidian (`#080a0f`) reading surfaces, smoked-silver 3D brain shell, and distinct multi-hue area colours in `brain.config.json` (`#38bdf8` cyan, `#f59e0b` amber, `#34d399` emerald). Fonts: Space Grotesk (site title and headings), Inter (text), JetBrains Mono (small labels). Every non-home page has a brain icon that links back to the 3D brain.
 - **Notes are public:** write them so a stranger understands each note on its own (see the "Write for a stranger" rule in the add-to-brain skill).
 - **Note rules & voice:** see `.claude/skills/add-to-brain/SKILL.md`, `.claude/skills/humanizer/SKILL.md`, and `VOICE.md`. Run `node scripts/check-notes.mjs` before every commit to `content/`; it must report `0 errors`.
 - **Review queue:** `npm run review` (`scripts/review-queue.mjs`) ranks fading notes by `memoryStrength` for `tutor` quizzes.

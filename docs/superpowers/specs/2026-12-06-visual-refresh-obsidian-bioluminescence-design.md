@@ -10,17 +10,20 @@ The current cyan-on-blue-black palette and Rajdhani headings wash out reading pa
 ## 2. Goals, non-goals, anti-goals
 
 ### Goals
+
 - **G1. Neutral dark reading surfaces:** Remove the cyan tint from body prose, backgrounds, and borders so reading feels effortless on desktop and mobile.
 - **G2. Distinct, harmonious 3D brain lobes:** Give each topic area its own memorable colour inside a restrained smoked-silver brain shell so regions read immediately at a glance.
 - **G3. Cohesive typography:** Replace Rajdhani with **Space Grotesk** for display/headings and pair with **Inter** (body) and **JetBrains Mono** (small labels/badges, calmer tracking).
 - **G4. Intentional HUD restraint:** Keep the glowing HUD panels and corner brackets on the 3D brain home page; simplify note reading pages to clean hairline borders and crisp hierarchy.
 
 ### Non-goals
+
 - Adding a light theme toggle (site remains dark-only).
 - Changing the 3D brain geometry, layout algorithm, or interactive features (handled in Project 2).
 - Restructuring Quartz layouts or page components beyond styling tokens.
 
 ### Anti-goals
+
 - Low-contrast links or muted text that fail comfortable dark-mode readability.
 - Neon glow fatigue on long-form reading pages.
 - Breaking mobile touch targets, `prefers-reduced-motion`, or the WIP banner spacing.
@@ -35,15 +38,16 @@ The current cyan-on-blue-black palette and Rajdhani headings wash out reading pa
 
 ## 4. Approaches considered
 
-| Approach | Trade-off | Decision |
-|---|---|---|
+| Approach                                               | Trade-off                                                                                                                                                                                                              | Decision   |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | **1. Obsidian & Bioluminescence ("Neural Editorial")** | Neutral obsidian reading surfaces + smoked-silver 3D shell + distinct multi-hue lobes (cyan, amber, emerald) + Space Grotesk / Inter / JetBrains Mono. Best balance of eye-catching 3D showpiece and calm readability. | **Chosen** |
-| 2. Modern JARVIS (Charcoal & Molten Gold) | Warm and distinctive, but gold link contrast is trickier and leans more luxury-hardware than neural lab. | Rejected |
-| 3. Swiss Monochrome + Single Signal Accent | Timeless and ultra-clean, but lobes on the 3D brain are harder to tell apart by colour. | Rejected |
+| 2. Modern JARVIS (Charcoal & Molten Gold)              | Warm and distinctive, but gold link contrast is trickier and leans more luxury-hardware than neural lab.                                                                                                               | Rejected   |
+| 3. Swiss Monochrome + Single Signal Accent             | Timeless and ultra-clean, but lobes on the 3D brain are harder to tell apart by colour.                                                                                                                                | Rejected   |
 
 ## 5. Design
 
 ### 5.1 Colour tokens (`quartz.config.yaml` & `quartz/styles/custom.scss`)
+
 - `light` (page background): `#080a0f` (deep neutral obsidian)
 - `lightgray` (hairline borders, subtle surfaces): `#1b2230`
 - `gray` (muted metadata, labels, inactive UI): `#8b95a7`
@@ -62,6 +66,7 @@ The current cyan-on-blue-black palette and Rajdhani headings wash out reading pa
 - Subtle radial backdrop glow on `body` toned down (`rgba(56, 189, 248, 0.05)`).
 
 ### 5.2 Typography (`quartz.config.yaml` & `quartz/styles/custom.scss`)
+
 - `title`: `Space Grotesk` (weights `[500, 600, 700]`)
 - `header`: `Space Grotesk` (weights `[500, 600, 700]`)
 - `body`: `Inter`
@@ -70,10 +75,12 @@ The current cyan-on-blue-black palette and Rajdhani headings wash out reading pa
 - Remove `text-shadow` glow from sidebar `.page-title` and note headings; keep a subtle glow only on `.brain-brand` on the 3D home page and hover state of `.brain-home-link`.
 
 ### 5.3 Note reading pages vs 3D home page (`quartz/styles/custom.scss`)
+
 - **3D home page (`.brain-home`):** Keeps corner-bracket HUD panels (`.brain-panel`), obsidian glass backdrop, and crisp Space Grotesk lobe labels.
 - **Note & area reading pages:** Remove the corner-bracket `::before`/`::after` pseudo-elements from `.page-header` (replace with a clean hairline bottom border or subtle surface tint so the title breathes). Keep `.brain-badge` ("Show in brain", "Written with Claude's help") as crisp obsidian/slate pills with cyan hover accent.
 
 ### 5.4 3D Brain shell & lobe colours (`brain/main.mjs` & `brain.config.json`)
+
 - **Scene & fog (`brain/main.mjs`):** `#080a0f` (matches site obsidian seamlessly).
 - **Brain shell filaments & dust (`brain/main.mjs`):** Smoked silver-slate (`deep = #475569`, `white = #cbd5e1`, cerebellum/void dust `0x64748b`) so the brain silhouette is sculptural and luminous without competing with coloured neurons and pulses.
 - **Lobe colours (`brain.config.json`):**

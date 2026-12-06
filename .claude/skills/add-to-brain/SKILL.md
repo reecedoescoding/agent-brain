@@ -33,13 +33,13 @@ Location `content/notes/<kebab-case-title>.md`. Front matter, exactly these keys
 ```yaml
 ---
 title: Tool use
-area: ai-agents                      # an id from brain.config.json
+area: ai-agents # an id from brain.config.json
 sources: ["[[agentic-ai-andrew-ng]]"] # basenames of files in content/sources
 tags: []
-created: YYYY-MM-DD                  # today, for new notes; never change it
-last_reviewed: YYYY-MM-DD            # today
+created: YYYY-MM-DD # today, for new notes; never change it
+last_reviewed: YYYY-MM-DD # today
 draft: false
-assisted: false                      # see step 5
+assisted: false # see step 5
 ---
 ```
 
@@ -56,7 +56,7 @@ Rules:
 - **The owner's ideas and voice.** Keep their meaning, and their phrasing where it already reads clearly to a stranger. When a line only makes sense in context, rewrite it as a full sentence. Their opinions go in `## My take`, in the first person. List any rewritten owner line in the summary you show after publishing, so nothing changes silently.
 - **Anything you add** beyond what they said (an explanation, an example, a correction) goes straight into the note as plain text, and the note gets `assisted: true`. List each addition in the summary you show after publishing. If they said something wrong, fix it, and say so in that summary.
 - **Link generously** with `[[note-name]]`: to related notes, to the area hub (`[[ai-agents]]` etc.) and to the source. Every new note links to at least one existing note.
-- **Cross-lobe bridge check:** before finalising `## Links`, check `content/areas/` and notes in *other* topic areas from `brain.config.json`. If a genuine conceptual bridge exists (for example, an `ai-agents` guardrail note connecting to `governance-and-safety`), link it and mention the connection briefly; never force fake links.
+- **Cross-lobe bridge check:** before finalising `## Links`, check `content/areas/` and notes in _other_ topic areas from `brain.config.json`. If a genuine conceptual bridge exists (for example, an `ai-agents` guardrail note connecting to `governance-and-safety`), link it and mention the connection briefly; never force fake links.
 - **Keep the owner's work private.** The site and repo are public. Never name the owner's employer, colleagues or other people, clients or partner companies, or **internal** tools, apps, projects and systems (names only their workplace uses). Describe those generically: "an internal promotions QA app", "a third-party sportsbook provider". Well-known public products are fine to name (e.g. Zendesk, Jira, Postgres, n8n, Docker).
 - **Never paste course material verbatim** (transcripts, slides, code). Short quotes only, with attribution.
 - Sources: course notes use the files in `content/sources/`. For a tutor session use `[[tutor-sessions]]` and add the date in the tags, e.g. `tutor-2026-12-05`. For a new source (book, video, article) create `content/sources/<kebab-name>.md` with `title`, `tags: [source]` and one line on what it is, plus a link.
@@ -64,7 +64,7 @@ Rules:
 
 ## 4. New topic areas
 
-If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a cyan, blue or teal hex, distinct from the existing area shades and clearly visible on near-black; the site and brain are a cyan-blue HUD), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
+If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a distinct, bright accent hex clearly visible on obsidian `#080a0f` and distinct from existing lobes — e.g. `#a78bfa` violet, `#fb7185` coral, `#60a5fa` sky blue), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
 
 ## 5. Session summary (study sessions only)
 
@@ -72,9 +72,9 @@ If the input came from a study session (a tutor chat, or the owner's summary of 
 
 ```yaml
 ---
-title: "5 Dec 2026: How AI agents work"   # date, then the session's theme
+title: "5 Dec 2026: How AI agents work" # date, then the session's theme
 date: YYYY-MM-DD
-sources: ["[[agentic-ai-andrew-ng]]"]    # the course or source studied
+sources: ["[[agentic-ai-andrew-ng]]"] # the course or source studied
 tags: [session]
 assisted: true
 ---
@@ -82,7 +82,7 @@ assisted: true
 
 Body, written for a stranger, in this order:
 
-1. A one-line note in italics: *Written by Claude at the end of the session: a summary of what we covered and learnt.*
+1. A one-line note in italics: _Written by Claude at the end of the session: a summary of what we covered and learnt._
 2. `## What we covered`: one or two sentences: the lesson or topic, and how the session went (e.g. questions while watching, then a quiz).
 3. `## What I learnt`: one bullet per idea, one sentence each, linking the note: `- **[[note-name|Title]]**: …`.
 4. `## How it fits together`: a short paragraph that connects the ideas into one story.
@@ -112,13 +112,15 @@ Before checking and committing, run every new or updated note and session summar
    The site deploys only from `main`. In a cloud session you are usually on a `claude/…` branch:
    - push that branch, then try to fast-forward `main` to it and push `main` (`git push origin HEAD:main`);
    - **if pushing `main` is refused**, open a pull request into `main` (`gh pr create --fill` if `gh` works, otherwise give the owner the compare link `https://github.com/<owner>/agent-brain/compare/main...<branch>`) and tell them to tap **Merge** in the GitHub app. Don't say it's live until it's merged.
+
 3. Show a short summary:
 
-   | | Note | Area | Links |
-   |---|---|---|---|
-   | New | Tool use | AI agents | agentic-workflows, planning |
-   | Updated | Reflection | AI agents | +tool-use |
+   |         | Note       | Area      | Links                       |
+   | ------- | ---------- | --------- | --------------------------- |
+   | New     | Tool use   | AI agents | agentic-workflows, planning |
+   | Updated | Reflection | AI agents | +tool-use                   |
 
    Then list new areas (if any), **what you added** beyond the owner's words (one line each), any owner line you rewrote (before → after), and the session page if you wrote one. If they ask for changes, make them and publish again.
+
 4. Delete any `inbox/` files you processed. Never commit `inbox/`.
 5. Once it's on `main`, tell the owner it's live in about a minute, with the link to each new note: `https://<site>/notes/<name>` (the site address is `baseUrl` in `quartz.config.yaml`).

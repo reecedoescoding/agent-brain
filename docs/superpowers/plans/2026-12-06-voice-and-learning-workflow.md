@@ -31,11 +31,13 @@
 ### Task 1: Add deterministic review queue script and tests
 
 **Files:**
+
 - Create: `scripts/review-queue.mjs`
 - Create: `scripts/review-queue.test.mjs`
 - Modify: `package.json` (add `"review": "node scripts/review-queue.mjs"` to `"scripts"`)
 
 **Interfaces:**
+
 - Consumes: `memoryStrength(isoDate: string | undefined, today?: Date): number` from `../brain/layout.mjs`
 - Produces:
   - `buildReviewQueue(contentDir: string, options?: { area?: string, limit?: number, today?: Date }): Array<{ slug: string, title: string, area: string, reviewed: string, created: string, days: number, strength: number }>`
@@ -45,6 +47,7 @@
 - [ ] **Step 1: Write failing unit tests in `scripts/review-queue.test.mjs`**
 
 Create `scripts/review-queue.test.mjs` using `node:test`, `node:assert/strict`, and a temporary directory helper (matching `scripts/check-notes.test.mjs`). Cover:
+
 1. `sorts oldest/weakest last_reviewed first and excludes drafts`: 3 notes with `last_reviewed` 2026-10-01, 2026-12-01, 2026-12-05 plus 1 `draft: true` note on 2026-09-01, evaluated with `today = new Date("2026-12-06T12:00:00Z")` → returns 3 items in order `2026-10-01`, `2026-12-01`, `2026-12-05`, with `strength` matching `memoryStrength(...)`.
 2. `falls back to created when last_reviewed is missing`: note with only `created: 2026-11-01` gets `reviewed: "2026-11-01"` and computed `days` / `strength`.
 3. `respects limit and area filters`: passing `{ area: "ai-agents", limit: 1 }` returns only 1 note from `ai-agents`; unknown area returns `[]`.
@@ -58,6 +61,7 @@ Expected: FAIL (cannot find module `./review-queue.mjs`).
 - [ ] **Step 3: Implement `scripts/review-queue.mjs` and add `"review"` script to `package.json`**
 
 Implement `buildReviewQueue(contentDir, options = {})` in `scripts/review-queue.mjs`:
+
 - Walk `path.join(contentDir, "notes")` (return `[]` if missing).
 - Parse each `.md` file with `gray-matter` (skip malformed files safely).
 - Skip notes with `data.draft === true`.
@@ -86,27 +90,31 @@ git commit -m "feat: add deterministic review-queue script reusing memoryStrengt
 ### Task 2: Add `.claude/skills/humanizer/SKILL.md` and `VOICE.md`
 
 **Files:**
+
 - Create: `.claude/skills/humanizer/SKILL.md`
 - Create: `VOICE.md`
 
 **Interfaces:**
+
 - Produces:
   - Standalone skill `.claude/skills/humanizer/SKILL.md` (invocable directly or referenced by `add-to-brain`)
   - Repo-root `VOICE.md` editable by the owner
 
 - [ ] **Step 1: Create `.claude/skills/humanizer/SKILL.md`**
 
-Write the Agent Brain humanizer skill adapted from `blader/humanizer` (Wikipedia's *Signs of AI writing*) in UK English:
+Write the Agent Brain humanizer skill adapted from `blader/humanizer` (Wikipedia's _Signs of AI writing_) in UK English:
+
 - YAML front matter with `name: humanizer` and clear `description`.
 - Four-step workflow:
   1. Read `VOICE.md` (if present).
-  2. Flag AI tells: inflated significance ("pivotal", "testament", "underscore", "delve"), forced rule-of-three lists, *"not just X, but Y"* / *"X isn't just Y — it's Z"* constructions, stock filler transitions ("Moreover", "Furthermore", "In summary"), overused em dashes, symmetrical staccato wrap-ups, and generic editorialising.
+  2. Flag AI tells: inflated significance ("pivotal", "testament", "underscore", "delve"), forced rule-of-three lists, _"not just X, but Y"_ / _"X isn't just Y — it's Z"_ constructions, stock filler transitions ("Moreover", "Furthermore", "In summary"), overused em dashes, symmetrical staccato wrap-ups, and generic editorialising.
   3. Rewrite for natural, direct UK English while strictly preserving: all facts, YAML front matter, `[[wikilinks]]`, section headings (`## The idea`, `## Why it matters`, `## My take`, `## Links`), privacy rules, and the "write for a stranger" rule.
   4. Do a final read-aloud check against `VOICE.md` so it sounds like a sharp person explaining the idea cleanly, not a textbook or chatbot.
 
 - [ ] **Step 2: Create `VOICE.md`**
 
 Write a concise (~35–45 lines) editable voice card at `VOICE.md`:
+
 - Core tone: direct, clear UK English, conversational without being sloppy — explaining to a smart colleague over coffee.
 - Sentence rhythm: mix short and medium sentences naturally; avoid robotic parallel triplets and punchy one-liner aphorisms stacked back-to-back.
 - Concrete "Instead of → Prefer" examples grounded in Agent Brain's domain.
@@ -129,16 +137,18 @@ git commit -m "docs: add humanizer skill and VOICE.md style guide"
 ### Task 3: Wire humanizer, cross-lobe bridges, and review queue into `add-to-brain`, `tutor`, and `CLAUDE.md`
 
 **Files:**
+
 - Modify: `.claude/skills/add-to-brain/SKILL.md`
 - Modify: `.claude/skills/tutor/SKILL.md`
 - Modify: `CLAUDE.md`
 
 **Interfaces:**
+
 - Consumes: `.claude/skills/humanizer/SKILL.md`, `VOICE.md`, `scripts/review-queue.mjs`
 
 - [ ] **Step 1: Update `.claude/skills/add-to-brain/SKILL.md`**
 
-- In Step 3 (Links): add a **Cross-lobe bridge check** — before finalising `## Links`, check `content/areas/` and `content/notes/` in *other* topic areas from `brain.config.json`. Link genuine cross-area connections (never force fake ones).
+- In Step 3 (Links): add a **Cross-lobe bridge check** — before finalising `## Links`, check `content/areas/` and `content/notes/` in _other_ topic areas from `brain.config.json`. Link genuine cross-area connections (never force fake ones).
 - Add a **Humanizer & voice pass** step before Step 6 (Check and publish): apply `.claude/skills/humanizer/SKILL.md` and `VOICE.md` to every new/updated note and session summary, preserving all front matter, `[[wikilinks]]`, and the "write for a stranger" rule.
 
 - [ ] **Step 2: Update `.claude/skills/tutor/SKILL.md`**
@@ -166,10 +176,12 @@ git commit -m "docs: wire humanizer, cross-lobe bridges, and review queue into s
 ### Task 4: One-time humanizer pass over existing notes and session summary
 
 **Files:**
+
 - Modify: `content/notes/*.md` (7 notes)
 - Modify: `content/sessions/2026-12-05-how-ai-agents-work.md`
 
 **Interfaces:**
+
 - Consumes: `.claude/skills/humanizer/SKILL.md`, `VOICE.md`, `scripts/check-notes.mjs`
 
 - [ ] **Step 1: Apply `.claude/skills/humanizer/SKILL.md` + `VOICE.md` to the 7 notes in `content/notes/` and the session summary**
