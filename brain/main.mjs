@@ -3,7 +3,8 @@
 // unmount() releases it all (Quartz navigates without page reloads).
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
-import { SLOTS, rng, memoryStrength } from "./layout.mjs"
+import { SLOTS, rng } from "./layout.mjs"
+import { createBrainSession } from "./session.mjs"
 
 const S = 100 // brain units → scene units
 let current = null
@@ -72,38 +73,22 @@ function createBrain(root, data) {
   const rnd = rng("agent-brain")
   const today = new Date()
 
-  // data → nodes and links
-  const areaById = new Map(data.areas.map((a) => [a.id, a]))
-  const nodes = data.notes
-    .filter((n) => areaById.has(n.area) && Array.isArray(n.pos))
-    .map((n, i) => ({
-      ...n,
-      i,
-      p: new THREE.Vector3(...n.pos).multiplyScalar(S),
-      colour: new THREE.Color(areaById.get(n.area).colour),
-      strength: n.hub ? 1 : memoryStrength(n.reviewed, today),
-    }))
-  const bySlug = new Map(nodes.map((n) => [n.slug, n]))
-  const links = []
-  const seen = new Set()
+  // data → pure session + Three.js geometry
+  const session = createBrainSession(data, today)
+  const { nodes, bySlug, neighbours } = session
   for (const n of nodes) {
-    for (const s of n.links) {
-      const m = bySlug.get(s)
-      if (!m) continue
-      const key = [n.slug, m.slug].sort().join("|")
-      if (seen.has(key)) continue
-      seen.add(key)
-      const r = rng(key)
-      const mid = n.p.clone().add(m.p).multiplyScalar(0.5)
-      const bend = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(
-        n.p.distanceTo(m.p) * 0.35,
-      )
-      const pts = new THREE.QuadraticBezierCurve3(n.p, mid.add(bend), m.p).getPoints(28)
-      links.push({ a: n, b: m, pts })
-    }
+    n.p = new THREE.Vector3(...n.pos).multiplyScalar(S)
+    n.colour = new THREE.Color(n.colourHex)
   }
-  const neighbours = (n) =>
-    links.filter((L) => L.a === n || L.b === n).map((L) => (L.a === n ? L.b : L.a))
+  const links = session.links.map((L) => {
+    const r = rng(L.key)
+    const mid = L.a.p.clone().add(L.b.p).multiplyScalar(0.5)
+    const bend = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(
+      L.a.p.distanceTo(L.b.p) * 0.35,
+    )
+    const pts = new THREE.QuadraticBezierCurve3(L.a.p, mid.add(bend), L.b.p).getPoints(28)
+    return { ...L, pts }
+  })
 
   // renderer, camera, controls (archival ink on warm paper)
   const renderer = new THREE.WebGLRenderer({
@@ -339,47 +324,41 @@ function createBrain(root, data) {
 
   // legend: one pill per area; tap flies to that lobe
   areasEl.innerHTML = ""
-  for (const a of data.areas) {
-    const hub = bySlug.get(`areas/${a.id}`)
-    const count = nodes.filter((n) => !n.hub && n.area === a.id).length
+  for (const a of session.areas) {
     const b = document.createElement("button")
     b.type = "button"
-    b.className = count ? "brain-area" : "brain-area is-empty"
+    b.className = a.noteCount ? "brain-area" : "brain-area is-empty"
     const dot = document.createElement("span")
     dot.className = "brain-dot"
     dot.style.background = a.colour
     dot.style.color = a.colour
     b.append(dot, a.name)
-    if (count > 0) {
+    if (a.noteCount > 0) {
       const small = document.createElement("small")
-      small.textContent = String(count)
+      small.textContent = String(a.noteCount)
       b.append(small)
     }
-    on(b, "click", () => hub && select(hub))
+    on(b, "click", () => a.hub && select(a.hub))
     areasEl.appendChild(b)
   }
 
   // ── selection and preview ──
-  let hover = null
-  let selected = null
   let focusTo = null
   let zoomTo = null
   const narrow = () => root.clientWidth < 700
 
   function select(n) {
-    selected = n
-    const area = areaById.get(n.area)
+    const picked = session.select(n)
+    if (!picked) return
+    const info = session.getPreview(picked)
     const areaEl = $(".brain-preview-area")
-    areaEl.textContent = n.hub ? "Topic area" : area.name
-    areaEl.style.color = area.colour
-    $(".brain-preview-title").textContent = n.title
-    const count = n.hub ? n.links.length : 0
-    $(".brain-preview-text").textContent = n.hub
-      ? `${n.excerpt}${n.excerpt ? " " : ""}${count} note${count === 1 ? "" : "s"} so far.`
-      : n.excerpt
+    areaEl.textContent = info.areaLabel
+    areaEl.style.color = info.areaColour
+    $(".brain-preview-title").textContent = info.title
+    $(".brain-preview-text").textContent = info.text
     const ul = $(".brain-preview-links")
     ul.innerHTML = ""
-    for (const m of neighbours(n).sort(
+    for (const m of [...info.linkedNodes].sort(
       (x, y) => Number(y.hub) - Number(x.hub) || x.title.localeCompare(y.title),
     )) {
       const li = document.createElement("li")
@@ -394,30 +373,30 @@ function createBrain(root, data) {
       ul.appendChild(li)
     }
     const more = $(".brain-more")
-    more.href = `./${n.slug}`
-    more.textContent = n.hub ? `Open ${n.title} →` : "Read more →"
+    more.href = `./${info.href}`
+    more.textContent = picked.hub ? `Open ${picked.title} →` : "Read more →"
     preview.hidden = false
-    focusTo = n.p.clone()
-    zoomTo = n.hub ? 340 : 290
-    buildLines(n)
-    pulses.slice(0, 14).forEach((p) => pickLink(p, n))
+    focusTo = picked.p.clone()
+    zoomTo = picked.hub ? 340 : 290
+    buildLines(picked)
+    pulses.slice(0, 14).forEach((p) => pickLink(p, picked))
     setAutoRotate(false)
     layout()
   }
 
   function deselect() {
-    selected = null
+    session.deselect()
     preview.hidden = true
     focusTo = new THREE.Vector3()
     zoomTo = null
-    buildLines(hover)
+    buildLines(session.getState().hover)
     layout()
   }
   on($(".brain-close"), "click", deselect)
   on(root, "keydown", (e) => {
     if (e.key === "Escape") {
       if (resultsEl.childElementCount) clearResults()
-      else if (selected) deselect()
+      else if (session.getState().selected) deselect()
     }
   })
 
@@ -426,16 +405,10 @@ function createBrain(root, data) {
     resultsEl.innerHTML = ""
   }
   function showResults() {
-    const q = searchInput.value.trim().toLowerCase()
+    const q = searchInput.value.trim()
     clearResults()
     if (!q) return
-    const hits = nodes
-      .filter((n) => n.title.toLowerCase().includes(q) || n.excerpt.toLowerCase().includes(q))
-      .sort(
-        (a, b) =>
-          Number(b.title.toLowerCase().includes(q)) - Number(a.title.toLowerCase().includes(q)),
-      )
-      .slice(0, 6)
+    const hits = session.search(q, 6)
     if (!hits.length) {
       const li = document.createElement("li")
       li.innerHTML = '<button type="button" disabled>No matching notes</button>'
@@ -506,15 +479,16 @@ function createBrain(root, data) {
   on(canvas, "pointerup", (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {
       const n = nodeAt(e.clientX, e.clientY)
-      n ? select(n) : selected && deselect()
+      n ? select(n) : session.getState().selected && deselect()
     }
     down = null
   })
   on(canvas, "pointermove", (e) => {
     if (e.pointerType !== "mouse" || e.buttons) return
     const n = nodeAt(e.clientX, e.clientY)
+    const { hover, selected } = session.getState()
     if (n !== hover) {
-      hover = n
+      session.setHover(n)
       if (!selected) buildLines(n)
     }
     if (n) {
@@ -531,8 +505,9 @@ function createBrain(root, data) {
   })
   on(canvas, "pointerleave", () => {
     tip.style.display = "none"
+    const { hover, selected } = session.getState()
     if (hover && !selected) buildLines(null)
-    hover = null
+    session.setHover(null)
   })
 
   // ── first-visit hint ──
@@ -623,8 +598,7 @@ function createBrain(root, data) {
     controls.update()
     if (!reduce) dust.rotation.y += dt * 0.01
 
-    const focus = hover || selected
-    const near = focus ? new Set(neighbours(focus)) : null
+    const { focus, near } = session.getState()
     for (const n of nodes) {
       let s = n.base * (reduce ? 1 : 1 + 0.1 * Math.sin(tm * 2.2 + n.i))
       if (!reduce && !focusSlug && n.igniteDelay !== undefined) {
