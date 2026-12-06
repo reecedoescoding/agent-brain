@@ -23,6 +23,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "verify": "node scripts/check-notes.mjs && npm test && ! git ls-files inbox | grep -q .",
+    "review": "node scripts/review-queue.mjs",
     "brain": "node scripts/build-brain.mjs",
     "build:site": "node scripts/build-brain.mjs && npx quartz build",
     "serve:site": "node scripts/build-brain.mjs && npx quartz build --serve"
