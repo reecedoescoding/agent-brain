@@ -48,8 +48,10 @@ Use this if you want to edit notes by hand or capture from files.
 6. To preview the site locally:
 
    ```bash
-   npx quartz build --serve
+   npm run serve:site
    ```
+
+   This builds the 3D brain first, then the site. Plain `npx quartz build` skips the brain, so the home page shows only the list.
 
 ## Making the site public
 

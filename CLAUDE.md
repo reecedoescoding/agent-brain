@@ -9,6 +9,7 @@ The owner's growing "second brain": an Obsidian vault (`content/`) published as 
 - **Topic areas** live in `brain.config.json` (also used by the 3D brain view).
 - **Never commit `inbox/`** (raw captures) and never paste course material verbatim into notes.
 - **Going public:** `site.config.json` → `"launched": true` removes the work-in-progress banner and the noindex tag. Only on the owner's say-so.
+- **3D brain (home page):** `scripts/build-brain.mjs` turns the notes into `quartz/static/brain/` (git-ignored, generated). Build with `npm run build:site` (or `npm run serve:site`), not plain `npx quartz build`. Code: `brain/`. Note pages link to it with "Show in brain"; the 2D graph is off.
 - **Deploys:** every push to `main` builds and publishes to GitHub Pages (`.github/workflows/deploy.yml`).
 - **Tests:** `npm test` (Quartz's suite plus ours in `scripts/` and `quartz/util/siteConfig.test.ts`).
 - Design and plans: `docs/superpowers/specs/`, `docs/superpowers/plans/`.
