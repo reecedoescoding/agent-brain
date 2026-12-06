@@ -81,6 +81,10 @@ export default (() => {
         {!readSiteConfig().launched && <meta name="robots" content="noindex, nofollow" />}
         {/* Agent Brain: tiny loader; mounts the 3D brain only on pages that have #brain-root */}
         <script type="module" src={joinSegments(baseDir, "static/brain/loader.js")}></script>
+        <noscript>
+          {/* without JavaScript the shell is empty: hide it so the notes list shows */}
+          <style dangerouslySetInnerHTML={{ __html: "#brain-root{display:none!important}" }} />
+        </noscript>
 
         <meta property="og:site_name" content={cfg.pageTitle} />
         <meta property="og:title" content={title} />

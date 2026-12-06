@@ -2,6 +2,7 @@ import { render } from "preact-render-to-string"
 import { QuartzComponent, QuartzComponentProps } from "./types"
 import BodyConstructor from "./Body"
 import { readSiteConfig } from "../util/siteConfig"
+import { BrainIcon } from "./frames/DefaultFrame"
 import { siteBasePath } from "../util/basePath"
 import {
   CSSResource,
@@ -543,17 +544,15 @@ export function renderPage(
 function BrainShell() {
   return (
     <section id="brain-root" class="brain-home" aria-label="A 3D map of the notes in this brain">
-      <noscript>
-        {/* without JavaScript the shell is empty: hide it so the notes list shows */}
-        <style dangerouslySetInnerHTML={{ __html: "#brain-root{display:none!important}" }} />
-      </noscript>
       <canvas class="brain-canvas" aria-hidden="true"></canvas>
       <div class="brain-labels" aria-hidden="true"></div>
-      <div class="brain-panel brain-intro">
-        <p class="brain-brand">Agent Brain</p>
+      <div class="brain-intro">
+        <p class="brain-brand">
+          <BrainIcon />
+          <span>Agent Brain</span>
+        </p>
         <p class="brain-lede">
-          Every neuron is one idea I've learnt. Lines link related ideas; brighter means reviewed
-          recently.
+          Every glowing node is an idea I've learnt. Click any light to read it.
         </p>
         <div class="brain-search">
           <input
@@ -566,18 +565,14 @@ function BrainShell() {
           <ul class="brain-results" role="listbox"></ul>
         </div>
       </div>
-      <div class="brain-panel brain-legend">
-        <div class="brain-areas"></div>
-        <div class="brain-buttons">
-          <a class="brain-list" href="#quartz-root" data-router-ignore="">
-            Start here
-          </a>
-          <button type="button" class="brain-spin" aria-pressed="true">
-            Pause
-          </button>
-        </div>
-      </div>
-      <aside class="brain-panel brain-preview" aria-live="polite" hidden>
+      <div class="brain-areas" aria-label="Topic areas"></div>
+      <a class="brain-list" href="#quartz-root" data-router-ignore="">
+        <span class="brain-list-arrow" aria-hidden="true">
+          ↓
+        </span>
+        Browse notes
+      </a>
+      <aside class="brain-preview" aria-live="polite" hidden>
         <button type="button" class="brain-close" aria-label="Close">
           ×
         </button>
@@ -591,7 +586,18 @@ function BrainShell() {
         </a>
       </aside>
       <div class="brain-tip" aria-hidden="true"></div>
-      <p class="brain-hint"></p>
+      <div class="brain-hint-row">
+        <p class="brain-hint"></p>
+        <button
+          type="button"
+          class="brain-spin"
+          aria-pressed="true"
+          aria-label="Pause rotation"
+          title="Pause rotation"
+        >
+          ⏸
+        </button>
+      </div>
     </section>
   )
 }

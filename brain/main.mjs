@@ -345,21 +345,24 @@ function createBrain(root, data) {
     }
   }
 
-  // legend: one button per area; tap flies to that lobe
+  // legend: one pill per area; tap flies to that lobe
   areasEl.innerHTML = ""
   for (const a of data.areas) {
     const hub = bySlug.get(`areas/${a.id}`)
     const count = nodes.filter((n) => !n.hub && n.area === a.id).length
     const b = document.createElement("button")
     b.type = "button"
-    b.className = "brain-area"
+    b.className = count ? "brain-area" : "brain-area is-empty"
     const dot = document.createElement("span")
     dot.className = "brain-dot"
     dot.style.background = a.colour
     dot.style.color = a.colour
-    const small = document.createElement("small")
-    small.textContent = String(count)
-    b.append(dot, a.name, small)
+    b.append(dot, a.name)
+    if (count > 0) {
+      const small = document.createElement("small")
+      small.textContent = String(count)
+      b.append(small)
+    }
     on(b, "click", () => hub && select(hub))
     areasEl.appendChild(b)
   }
@@ -470,8 +473,12 @@ function createBrain(root, data) {
   // ── rotate / pause ──
   function setAutoRotate(v) {
     controls.autoRotate = v
-    spinBtn.textContent = v ? "Pause" : "Rotate"
+    if (!spinBtn) return
+    spinBtn.textContent = v ? "⏸" : "▶"
     spinBtn.setAttribute("aria-pressed", String(v))
+    const label = v ? "Pause rotation" : "Resume rotation"
+    spinBtn.setAttribute("aria-label", label)
+    spinBtn.title = label
   }
   setAutoRotate(!reduce)
   on(spinBtn, "click", () => setAutoRotate(!controls.autoRotate))
@@ -581,6 +588,21 @@ function createBrain(root, data) {
   const focusSlug = new URLSearchParams(location.search).get("focus")
   if (focusSlug && bySlug.has(focusSlug)) select(bySlug.get(focusSlug))
 
+  // ── neural wake-up entrance animation ──
+  const restLen = camera.position.length()
+  const introDuration = 1.8
+  const introStartLen = restLen * 1.38
+  let introActive = !reduce && !focusSlug
+  if (introActive) {
+    camera.position.setLength(introStartLen)
+    controls.addEventListener("start", () => {
+      introActive = false
+    })
+    for (const n of nodes) {
+      n.igniteDelay = n.hub ? 0.05 : 0.15 + ((1.8 - n.pos[2]) / 3.6) * 0.75
+    }
+  }
+
   // ── render loop: paused when hidden or scrolled away ──
   const clock = new THREE.Clock()
   const tmp = new THREE.Vector3()
@@ -590,6 +612,12 @@ function createBrain(root, data) {
     raf = requestAnimationFrame(loop)
     const dt = Math.min(clock.getDelta(), 0.05)
     const tm = clock.elapsedTime
+    if (introActive && !focusTo && !zoomTo) {
+      const p = Math.min(1, tm / introDuration)
+      const ease = 1 - (1 - p) ** 3
+      camera.position.setLength(introStartLen + (restLen - introStartLen) * ease)
+      if (p >= 1) introActive = false
+    }
     if (focusTo) {
       controls.target.lerp(focusTo, 0.07)
       if (controls.target.distanceTo(focusTo) < 0.5) focusTo = null
@@ -608,10 +636,19 @@ function createBrain(root, data) {
     const near = focus ? new Set(neighbours(focus)) : null
     for (const n of nodes) {
       let s = n.base * (reduce ? 1 : 1 + 0.1 * Math.sin(tm * 2.2 + n.i))
+      if (!reduce && !focusSlug && n.igniteDelay !== undefined) {
+        const end = n.igniteDelay + 0.65
+        if (tm < end) {
+          const u = Math.max(0, Math.min(1, (tm - n.igniteDelay) / 0.65))
+          const burst = u < 0.5 ? (u / 0.5) * 1.3 : 1.3 - ((u - 0.5) / 0.5) * 0.3
+          s *= burst
+        }
+      }
       if (n === focus) s *= 1.7
       else if (focus && !near.has(n)) s *= 0.7
       n.sp.scale.setScalar(s)
     }
+    const pulseBoost = !reduce && !focusSlug && tm < 1.6 ? 1 + (1 - tm / 1.6) * 0.9 : 1
     for (const p of pulses) {
       if (!p.L) {
         pickLink(p)
@@ -619,7 +656,7 @@ function createBrain(root, data) {
         continue
       }
       p.sp.visible = true
-      p.t += dt * p.v * (reduce ? 0.3 : 1)
+      p.t += dt * p.v * pulseBoost * (reduce ? 0.3 : 1)
       if (p.t >= 1) {
         const end = p.fwd ? p.L.b : p.L.a
         rnd() < 0.75 ? pickLink(p, end) : pickLink(p)
