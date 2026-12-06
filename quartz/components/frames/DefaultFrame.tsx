@@ -15,7 +15,11 @@ function NoteBadges({ fileData }: QuartzComponentProps) {
   return (
     <p class="note-actions">
       {isNote && (
-        <a class="brain-badge show-in-brain" href={`${pathToRoot(slug)}/?focus=${slug}`}>
+        <a
+          class="brain-badge show-in-brain"
+          href={`${pathToRoot(slug)}/?focus=${slug}`}
+          data-router-ignore=""
+        >
           Show in brain
         </a>
       )}
@@ -55,7 +59,12 @@ function BrainHomeLink({ fileData }: QuartzComponentProps) {
   const slug = fileData?.slug
   if (!slug) return null
   return (
-    <a class="brain-home-link" href={pathToRoot(slug)} aria-label="Back to the brain (home)">
+    <a
+      class="brain-home-link"
+      href={pathToRoot(slug)}
+      aria-label="Back to the brain (home)"
+      data-router-ignore=""
+    >
       <BrainIcon />
     </a>
   )
