@@ -14,26 +14,26 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      # Space Grotesk (sharp geometric sans) for site title and headings
+      # Newsreader (high-contrast editorial serif) for site title and headings
       title:
-        name: Space Grotesk
-        weights: [500, 600, 700]
+        name: Newsreader
+        weights: [400, 500, 600]
       header:
-        name: Space Grotesk
-        weights: [500, 600, 700]
+        name: Newsreader
+        weights: [400, 500, 600]
       body: Inter
       code: JetBrains Mono
     colors:
       lightMode: &brain
-        light: "#080a0f"
-        lightgray: "#1b2230"
-        gray: "#8b95a7"
-        darkgray: "#e4e8f0"
-        dark: "#f8fafc"
-        secondary: "#38bdf8"
-        tertiary: "#7dd3fc"
-        highlight: rgba(56, 189, 248, 0.12)
-        textHighlight: "#38bdf835"
+        light: "#f5f2eb"
+        lightgray: "#e5dfd3"
+        gray: "#6e685f"
+        darkgray: "#2b2824"
+        dark: "#161513"
+        secondary: "#b84a27"
+        tertiary: "#8f361a"
+        highlight: rgba(184, 74, 39, 0.08)
+        textHighlight: "#b84a2725"
       darkMode: *brain
 plugins:
   # The 3D brain on the home page replaces the 2D graph (spec §11)

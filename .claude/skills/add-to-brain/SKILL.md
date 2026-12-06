@@ -64,7 +64,7 @@ Rules:
 
 ## 4. New topic areas
 
-If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a distinct, bright accent hex clearly visible on obsidian `#080a0f` and distinct from existing lobes — e.g. `#a78bfa` violet, `#fb7185` coral, `#60a5fa` sky blue), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
+If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a rich archival pigment hex clearly visible on warm paper `#f5f2eb` and distinct from existing lobes — e.g. `#a16207` ochre, `#6d28d9` plum, `#9f1239` crimson), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
 
 ## 5. Session summary (study sessions only)
 

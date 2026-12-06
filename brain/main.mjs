@@ -3,10 +3,6 @@
 // unmount() releases it all (Quartz navigates without page reloads).
 import * as THREE from "three"
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js"
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js"
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js"
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
 import { SLOTS, rng, memoryStrength } from "./layout.mjs"
 
 const S = 100 // brain units → scene units
@@ -109,17 +105,17 @@ function createBrain(root, data) {
   const neighbours = (n) =>
     links.filter((L) => L.a === n || L.b === n).map((L) => (L.a === n ? L.b : L.a))
 
-  // renderer, camera, controls, bloom
+  // renderer, camera, controls (archival ink on warm paper)
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !coarse,
     powerPreference: "high-performance",
   })
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2))
-  renderer.setClearColor(0x000000)
+  renderer.setClearColor(0xf5f2eb)
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x080a0f)
-  scene.fog = new THREE.FogExp2(0x080a0f, 0.0016)
+  scene.background = new THREE.Color(0xf5f2eb)
+  scene.fog = new THREE.FogExp2(0xf5f2eb, 0.0014)
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 3000)
   camera.position.set(300, 95, 150)
   const controls = new OrbitControls(camera, canvas)
@@ -128,23 +124,18 @@ function createBrain(root, data) {
   controls.minDistance = 110
   controls.maxDistance = 900
   controls.autoRotate = !reduce
-  controls.autoRotateSpeed = 0.5
-  const composer = new EffectComposer(renderer)
-  composer.addPass(new RenderPass(scene, camera))
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), coarse ? 0.6 : 0.75, 0.5, 0.35)
-  composer.addPass(bloom)
-  composer.addPass(new OutputPass())
-  const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+  controls.autoRotateSpeed = 0.45
+  const INK = { transparent: true, depthWrite: false, blending: THREE.NormalBlending }
 
-  // soft round glow used by neurons, dust and pulses
+  // soft pigment dot used by neurons, stipple dust and pulses
   const gc = document.createElement("canvas")
   gc.width = gc.height = 64
   {
     const x = gc.getContext("2d")
     const g = x.createRadialGradient(32, 32, 0, 32, 32, 32)
     g.addColorStop(0, "rgba(255,255,255,1)")
-    g.addColorStop(0.18, "rgba(255,255,255,.85)")
-    g.addColorStop(0.45, "rgba(255,255,255,.15)")
+    g.addColorStop(0.38, "rgba(255,255,255,.92)")
+    g.addColorStop(0.68, "rgba(255,255,255,.22)")
     g.addColorStop(1, "rgba(255,255,255,0)")
     x.fillStyle = g
     x.fillRect(0, 0, 64, 64)
@@ -152,27 +143,27 @@ function createBrain(root, data) {
   const tex = new THREE.CanvasTexture(gc)
   tex.colorSpace = THREE.SRGBColorSpace
 
-  const lineMesh = (P, C) => {
+  const lineMesh = (P, C, opacity = 0.28) => {
     const g = new THREE.BufferGeometry()
     g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3))
     g.setAttribute("color", new THREE.Float32BufferAttribute(C, 3))
-    return new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, ...ADD }))
+    return new THREE.LineSegments(
+      g,
+      new THREE.LineBasicMaterial({ vertexColors: true, opacity, ...INK }),
+    )
   }
   const pointsMesh = (P, colour, size, opacity) => {
     const g = new THREE.BufferGeometry()
     g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3))
     return new THREE.Points(
       g,
-      new THREE.PointsMaterial({ color: colour, size, opacity, map: tex, ...ADD }),
+      new THREE.PointsMaterial({ color: colour, size, opacity, map: tex, ...INK }),
     )
   }
-  const deep = new THREE.Color("#475569")
-  const white = new THREE.Color("#cbd5e1")
-  const shade = (k) =>
-    deep
-      .clone()
-      .lerp(white, rnd() * 0.5)
-      .multiplyScalar(k)
+  const paper = new THREE.Color("#f5f2eb")
+  const deep = new THREE.Color("#2e2b27")
+  const mid = new THREE.Color("#78716c")
+  const shade = (k) => deep.clone().lerp(mid, rnd() * 0.7 + (1 - k) * 0.2)
 
   // cerebrum: woven filaments over both hemispheres, plus dust on the surface
   {
@@ -233,7 +224,7 @@ function createBrain(root, data) {
       P.push(...top, ...bottom)
       C.push(c.r, c.g, c.b, c.r, c.g, c.b)
     }
-    scene.add(lineMesh(P, C))
+    scene.add(lineMesh(P, C, 0.24))
 
     const D = []
     for (let i = 0; i < (coarse ? 3500 : 5000); i++) {
@@ -244,10 +235,10 @@ function createBrain(root, data) {
       const [dx, dy, dz] = dirOf(rnd() * 2 - 1, rnd() * Math.PI * 2)
       D.push((cb[0] + dx * 0.68) * S, (cb[1] + dy * 0.2) * S, (cb[2] + dz * 0.34) * S)
     }
-    scene.add(pointsMesh(D, 0x64748b, 2.4, 0.3))
+    scene.add(pointsMesh(D, 0x6b655c, 2.2, 0.24))
   }
 
-  // floating dust in the void
+  // subtle archival dust in the void
   const dust = (() => {
     const D = []
     for (let i = 0; i < 1500; i++) {
@@ -255,30 +246,31 @@ function createBrain(root, data) {
       const [dx, dy, dz] = dirOf(rnd() * 2 - 1, rnd() * Math.PI * 2)
       D.push(dx * r, dy * r * 0.7, dz * r)
     }
-    const p = pointsMesh(D, 0x64748b, 3.2, 0.3)
+    const p = pointsMesh(D, 0x9c9589, 2.2, 0.2)
     scene.add(p)
     return p
   })()
 
-  // neurons
+  // neurons (memory strength shown via ink opacity: fresh = saturated, fading = lighter)
   const neurons = new THREE.Group()
   scene.add(neurons)
   for (const n of nodes) {
     const sp = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: tex,
-        color: n.colour.clone().multiplyScalar(n.strength * (n.hub ? 0.9 : coarse ? 0.8 : 0.6)),
-        ...ADD,
+        color: n.colour.clone(),
+        opacity: n.hub ? 0.95 : 0.35 + 0.65 * n.strength,
+        ...INK,
       }),
     )
-    n.base = n.hub ? 22 : 10
+    n.base = n.hub ? 20 : 11
     sp.scale.setScalar(n.base)
     sp.position.copy(n.p)
     n.sp = sp
     neurons.add(sp)
   }
 
-  // links as curved threads; the selected or hovered neuron's links light up
+  // links as curved ink threads; the selected or hovered neuron's links stand out
   let lineObj = null
   function buildLines(hot) {
     if (lineObj) {
@@ -290,9 +282,8 @@ function createBrain(root, data) {
     const C = []
     for (const L of links) {
       const isOn = hot && (L.a === hot || L.b === hot)
-      const k = isOn ? 1 : hot ? 0.06 : 0.22
-      const ca = L.a.colour.clone().multiplyScalar(k)
-      const cbb = L.b.colour.clone().multiplyScalar(k)
+      const ca = isOn || !hot ? L.a.colour.clone() : L.a.colour.clone().lerp(paper, 0.82)
+      const cbb = isOn || !hot ? L.b.colour.clone() : L.b.colour.clone().lerp(paper, 0.82)
       for (let i = 0; i < L.pts.length - 1; i++) {
         const c = ca.clone().lerp(cbb, i / (L.pts.length - 1))
         const p = L.pts[i]
@@ -301,18 +292,19 @@ function createBrain(root, data) {
         C.push(c.r, c.g, c.b, c.r, c.g, c.b)
       }
     }
-    lineObj = lineMesh(P, C)
+    lineObj = lineMesh(P, C, hot ? 0.65 : 0.34)
     scene.add(lineObj)
   }
 
-  // light flowing along the threads
+  // slow, calm pigment pulses drifting along the threads
   const pulses = []
-  for (let i = 0; i < (coarse ? 30 : 60); i++) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x38bdf8, ...ADD }))
-    sp.scale.setScalar(4)
+  const pulseCount = Math.min(coarse ? 10 : 16, Math.max(8, links.length))
+  for (let i = 0; i < pulseCount; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xb84a27, ...INK }))
+    sp.scale.setScalar(4.5)
     sp.visible = false
     scene.add(sp)
-    pulses.push({ sp, L: null, fwd: true, t: rnd(), v: 0.2 + rnd() * 0.3 })
+    pulses.push({ sp, L: null, fwd: true, t: rnd(), v: 0.06 + rnd() * 0.08 })
   }
   function pickLink(p, start) {
     const cand = start ? links.filter((L) => L.a === start || L.b === start) : links
@@ -324,7 +316,7 @@ function createBrain(root, data) {
     p.L = L
     p.fwd = start ? L.a === start : rnd() < 0.5
     p.t = 0
-    p.sp.material.color.copy((p.fwd ? L.a : L.b).colour).lerp(white, 0.55)
+    p.sp.material.color.copy((p.fwd ? L.a : L.b).colour)
   }
 
   // labels: area names always, "room to grow" on empty regions, note titles near the focus
@@ -567,7 +559,6 @@ function createBrain(root, data) {
     const h = root.clientHeight
     if (!w || !h) return
     renderer.setSize(w, h, false)
-    composer.setSize(w, h)
     camera.aspect = w / h
     if (narrow() && !preview.hidden) camera.setViewOffset(w, h, 0, h * 0.24, w, h)
     else camera.clearViewOffset()
@@ -648,7 +639,7 @@ function createBrain(root, data) {
       else if (focus && !near.has(n)) s *= 0.7
       n.sp.scale.setScalar(s)
     }
-    const pulseBoost = !reduce && !focusSlug && tm < 1.6 ? 1 + (1 - tm / 1.6) * 0.9 : 1
+    const pulseBoost = !reduce && !focusSlug && tm < 1.6 ? 1 + (1 - tm / 1.6) * 0.4 : 1
     for (const p of pulses) {
       if (!p.L) {
         pickLink(p)
@@ -667,9 +658,12 @@ function createBrain(root, data) {
       const i = Math.min(pts.length - 2, Math.floor(f))
       tmp.lerpVectors(pts[i], pts[i + 1], f - i)
       p.sp.position.copy(tmp)
+      const arc = Math.sin(p.t * Math.PI)
+      p.sp.material.opacity = arc * 0.85
+      p.sp.scale.setScalar(3.5 + arc * 2.5)
     }
     placeLabels(focus, near)
-    composer.render()
+    renderer.render(scene, camera)
   }
 
   function placeLabels(focus, near) {
@@ -737,8 +731,6 @@ function createBrain(root, data) {
         o.material?.dispose()
       })
       tex.dispose()
-      bloom.dispose()
-      composer.dispose?.()
       renderer.dispose()
       renderer.forceContextLoss()
       // Quartz keeps this element when navigating home → home; a lost context can't be reused.
