@@ -581,6 +581,22 @@ function BrainShell() {
         <p class="brain-preview-text"></p>
         <p class="brain-preview-heading">Linked ideas</p>
         <ul class="brain-preview-links"></ul>
+        <div class="brain-trace">
+          <button type="button" class="brain-trace-toggle">
+            Trace path to…
+          </button>
+          <div class="brain-trace-box" hidden>
+            <input
+              type="search"
+              class="brain-trace-input"
+              placeholder="Pick another idea…"
+              aria-label="Trace path to another note"
+              autocomplete="off"
+            />
+            <ul class="brain-trace-results" role="listbox"></ul>
+            <div class="brain-trace-trail" hidden></div>
+          </div>
+        </div>
         <a class="brain-more" href=".">
           Read more →
         </a>

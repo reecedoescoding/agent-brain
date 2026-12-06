@@ -43,11 +43,33 @@ const sampleData = {
       title: "Agent guardrails",
       area: "ai-agents",
       excerpt: "Limits that stop runaway loops.",
-      links: ["notes/loop"],
+      links: ["notes/loop", "notes/bridge"],
       created: "2026-10-01",
       reviewed: "2026-10-01",
       hub: false,
       pos: [-0.2, 0.25, 0.9],
+    },
+    {
+      slug: "notes/bridge",
+      title: "Bridge note",
+      area: "multi-agent-systems",
+      excerpt: "Cross-lobe bridge note.",
+      links: ["notes/guardrails"],
+      created: "2026-12-02",
+      reviewed: "2026-12-05",
+      hub: false,
+      pos: [0.1, 0.7, 0.0],
+    },
+    {
+      slug: "notes/isolated",
+      title: "Isolated multi-agent note",
+      area: "multi-agent-systems",
+      excerpt: "Unconnected note in another lobe.",
+      links: [],
+      created: "2026-12-03",
+      reviewed: "2026-12-05",
+      hub: false,
+      pos: [-0.1, 0.75, -0.1],
     },
     {
       slug: "notes/orphan-area",
@@ -73,8 +95,8 @@ const today = new Date("2026-12-06T12:00:00Z")
 
 test("builds graph, deduplicated links, area counts, and memory strength", () => {
   const session = createBrainSession(sampleData, today)
-  assert.equal(session.nodes.length, 4)
-  assert.equal(session.links.length, 3) // hub->loop, hub->guardrails, loop<->guardrails (deduped)
+  assert.equal(session.nodes.length, 6)
+  assert.equal(session.links.length, 4) // hub->loop, hub->guardrails, loop<->guardrails, guardrails<->bridge
 
   const loop = session.bySlug.get("notes/loop")
   const guardrails = session.bySlug.get("notes/guardrails")
@@ -87,7 +109,7 @@ test("builds graph, deduplicated links, area counts, and memory strength", () =>
     session.areas.map((a) => ({ id: a.id, noteCount: a.noteCount, hasHub: Boolean(a.hub) })),
     [
       { id: "ai-agents", noteCount: 2, hasHub: true },
-      { id: "multi-agent-systems", noteCount: 0, hasHub: true },
+      { id: "multi-agent-systems", noteCount: 2, hasHub: true },
     ],
   )
 })
@@ -156,4 +178,53 @@ test("getPreview formats hub and note payloads consistently", () => {
     notePreview.linkedNodes.map((n) => n.slug),
     ["notes/guardrails", "areas/ai-agents"],
   )
+})
+
+test("isolateArea toggles lobe isolation including cross-lobe bridges", () => {
+  const session = createBrainSession(sampleData, today)
+  const loop = session.bySlug.get("notes/loop")
+  const bridge = session.bySlug.get("notes/bridge")
+  const isolated = session.bySlug.get("notes/isolated")
+  const otherHub = session.bySlug.get("areas/multi-agent-systems")
+
+  assert.equal(session.isolateArea("ai-agents"), "ai-agents")
+  assert.equal(session.getState().isolatedArea, "ai-agents")
+  assert.equal(session.isNodeActive(loop), true)
+  assert.equal(session.isNodeActive(bridge), true) // cross-lobe bridge neighbour
+  assert.equal(session.isNodeActive(isolated), false)
+  assert.equal(session.isNodeActive(otherHub), false)
+
+  const bridgeLink = session.links.find(
+    (L) =>
+      (L.a.slug === "notes/guardrails" && L.b.slug === "notes/bridge") ||
+      (L.b.slug === "notes/guardrails" && L.a.slug === "notes/bridge"),
+  )
+  assert.equal(session.isLinkActive(bridgeLink), true)
+
+  assert.equal(session.isolateArea("ai-agents"), null) // toggles off
+  assert.equal(session.getState().isolatedArea, null)
+  assert.equal(session.isNodeActive(isolated), true)
+})
+
+test("tracePath finds shortest note-to-note path and handles unreachable or cleared paths", () => {
+  const session = createBrainSession(sampleData, today)
+  const path = session.tracePath("notes/loop", "notes/bridge")
+  assert.deepEqual(
+    path.map((n) => n.slug),
+    ["notes/loop", "notes/guardrails", "notes/bridge"],
+  )
+
+  const state = session.getState()
+  assert.equal(state.path.length, 3)
+  assert.equal(state.pathNodes.has(session.bySlug.get("notes/guardrails")), true)
+  assert.equal(state.pathNodes.has(session.bySlug.get("notes/isolated")), false)
+  assert.equal(session.isNodeActive(session.bySlug.get("notes/guardrails")), true)
+  assert.equal(session.isNodeActive(session.bySlug.get("notes/isolated")), false)
+
+  assert.deepEqual(session.tracePath("notes/loop", "notes/isolated"), [])
+  assert.deepEqual(session.tracePath("notes/loop", "notes/loop"), [])
+
+  session.tracePath("notes/loop", "notes/bridge")
+  session.clearPath()
+  assert.deepEqual(session.getState().path, [])
 })

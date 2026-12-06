@@ -382,6 +382,13 @@ h3 {
       opacity: 0.45;
     }
 
+    &.is-active {
+      opacity: 1;
+      border-color: #b84a27;
+      background: rgba(184, 74, 39, 0.08);
+      box-shadow: 0 2px 10px rgba(184, 74, 39, 0.14);
+    }
+
     &:hover,
     &:focus {
       opacity: 1;
@@ -530,6 +537,124 @@ h3 {
 
   .brain-preview-heading:has(+ .brain-preview-links:empty) {
     display: none;
+  }
+
+  .brain-trace {
+    margin: 0 0 14px;
+  }
+
+  .brain-trace-toggle {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(22, 21, 19, 0.16);
+    background: transparent;
+    color: #2b2824;
+    font: 500 13px var(--bodyFont);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+      border-color: #b84a27;
+      color: #b84a27;
+    }
+  }
+
+  .brain-trace-box {
+    margin-top: 8px;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .brain-trace-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(22, 21, 19, 0.16);
+    background: #faf8f3;
+    color: #161513;
+    font: 13px var(--bodyFont);
+
+    &:focus {
+      outline: none;
+      border-color: #b84a27;
+    }
+  }
+
+  .brain-trace-results {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+
+    &:empty {
+      display: none;
+    }
+
+    button {
+      width: 100%;
+      min-height: 32px;
+      text-align: left;
+      background: none;
+      border: 0;
+      border-bottom: 1px solid rgba(22, 21, 19, 0.08);
+      color: #2b2824;
+      font: 13px var(--bodyFont);
+      cursor: pointer;
+      padding: 4px 6px;
+
+      &:hover,
+      &:focus {
+        color: #b84a27;
+      }
+    }
+  }
+
+  .brain-trace-trail {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(22, 21, 19, 0.12);
+    background: rgba(245, 242, 235, 0.85);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 12px;
+    color: #57524a;
+
+    &[hidden] {
+      display: none;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: 500 12px var(--bodyFont);
+      color: #161513;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(184, 74, 39, 0.35);
+
+      &:hover {
+        color: #b84a27;
+      }
+    }
+
+    .brain-trace-clear {
+      margin-left: auto;
+      font: 11px var(--codeFont);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gray);
+      text-decoration: none;
+    }
   }
 
   .brain-more {

@@ -41,6 +41,10 @@ export function createBrainSession(data, today = new Date()) {
 
   let selected = null
   let hover = null
+  let isolatedArea = null
+  let path = []
+  let pathNodes = new Set()
+  let pathLinks = new Set()
 
   const resolve = (nodeOrSlug) => {
     if (!nodeOrSlug) return null
@@ -64,13 +68,21 @@ export function createBrainSession(data, today = new Date()) {
       .slice(0, limit)
   }
 
+  const clearPath = () => {
+    path = []
+    pathNodes = new Set()
+    pathLinks = new Set()
+  }
+
   const select = (nodeOrSlug) => {
     selected = resolve(nodeOrSlug)
+    clearPath()
     return selected
   }
 
   const deselect = () => {
     selected = null
+    clearPath()
   }
 
   const setHover = (nodeOrSlug) => {
@@ -78,10 +90,74 @@ export function createBrainSession(data, today = new Date()) {
     return hover
   }
 
+  const isolateArea = (areaId) => {
+    isolatedArea = isolatedArea === areaId || !areaId ? null : areaId
+    return isolatedArea
+  }
+
+  const clearIsolation = () => {
+    isolatedArea = null
+  }
+
+  const shortestPath = (start, goal, allowHubs) => {
+    const queue = [start]
+    const prev = new Map([[start, null]])
+    for (let head = 0; head < queue.length; head++) {
+      const cur = queue[head]
+      if (cur === goal) {
+        const out = []
+        for (let at = goal; at !== null; at = prev.get(at)) out.push(at)
+        return out.reverse()
+      }
+      for (const nxt of adjacency.get(cur) ?? []) {
+        if (prev.has(nxt)) continue
+        if (!allowHubs && nxt.hub && nxt !== goal) continue
+        prev.set(nxt, cur)
+        queue.push(nxt)
+      }
+    }
+    return []
+  }
+
+  const tracePath = (from, to) => {
+    const start = resolve(from)
+    const goal = resolve(to)
+    if (!start || !goal || start === goal) {
+      clearPath()
+      return []
+    }
+    let found = shortestPath(start, goal, false)
+    if (!found.length) found = shortestPath(start, goal, true)
+    path = found
+    pathNodes = new Set(found)
+    const edgeKeys = new Set()
+    for (let i = 0; i < found.length - 1; i++) {
+      edgeKeys.add([found[i].slug, found[i + 1].slug].sort().join("|"))
+    }
+    pathLinks = new Set(links.filter((L) => edgeKeys.has(L.key)))
+    return found
+  }
+
+  const isNodeActive = (nodeOrSlug) => {
+    const n = resolve(nodeOrSlug)
+    if (!n) return false
+    if (pathNodes.size > 0) return pathNodes.has(n)
+    if (!isolatedArea) return true
+    if (n.area === isolatedArea) return true
+    return neighbours(n).some((m) => m.area === isolatedArea)
+  }
+
+  const isLinkActive = (link) => {
+    if (!link) return false
+    if (pathLinks.size > 0) return pathLinks.has(link)
+    if (!isolatedArea) return true
+    return link.a.area === isolatedArea || link.b.area === isolatedArea
+  }
+
   const getState = () => {
     const focus = hover || selected
     const near = focus ? new Set(neighbours(focus)) : null
-    return { selected, hover, focus, near }
+    return { selected, hover, focus, near, isolatedArea, path, pathNodes, pathLinks }
   }
 
   const getPreview = (nodeOrSlug) => {
@@ -113,6 +189,12 @@ export function createBrainSession(data, today = new Date()) {
     select,
     deselect,
     setHover,
+    isolateArea,
+    clearIsolation,
+    tracePath,
+    clearPath,
+    isNodeActive,
+    isLinkActive,
     getState,
     getPreview,
   }

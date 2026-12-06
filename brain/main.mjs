@@ -240,11 +240,12 @@ function createBrain(root, data) {
   const neurons = new THREE.Group()
   scene.add(neurons)
   for (const n of nodes) {
+    n.baseOpacity = n.hub ? 0.95 : 0.35 + 0.65 * n.strength
     const sp = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: tex,
         color: n.colour.clone(),
-        opacity: n.hub ? 0.95 : 0.35 + 0.65 * n.strength,
+        opacity: n.baseOpacity,
         ...INK,
       }),
     )
@@ -255,7 +256,7 @@ function createBrain(root, data) {
     neurons.add(sp)
   }
 
-  // links as curved ink threads; the selected or hovered neuron's links stand out
+  // links as curved ink threads; focus, isolated lobe, or traced path stands out
   let lineObj = null
   function buildLines(hot) {
     if (lineObj) {
@@ -263,12 +264,18 @@ function createBrain(root, data) {
       lineObj.geometry.dispose()
       lineObj.material.dispose()
     }
+    const { pathLinks, isolatedArea } = session.getState()
+    const hasPath = pathLinks.size > 0
     const P = []
     const C = []
     for (const L of links) {
-      const isOn = hot && (L.a === hot || L.b === hot)
-      const ca = isOn || !hot ? L.a.colour.clone() : L.a.colour.clone().lerp(paper, 0.82)
-      const cbb = isOn || !hot ? L.b.colour.clone() : L.b.colour.clone().lerp(paper, 0.82)
+      const isPath = hasPath && pathLinks.has(L)
+      const isIsolated = !hasPath && isolatedArea ? session.isLinkActive(L) : true
+      const isHot = hot && (L.a === hot || L.b === hot)
+      const active = hasPath ? isPath : isolatedArea ? isIsolated && (!hot || isHot) : !hot || isHot
+      const fade = hasPath ? 0.88 : 0.84
+      const ca = active ? L.a.colour.clone() : L.a.colour.clone().lerp(paper, fade)
+      const cbb = active ? L.b.colour.clone() : L.b.colour.clone().lerp(paper, fade)
       for (let i = 0; i < L.pts.length - 1; i++) {
         const c = ca.clone().lerp(cbb, i / (L.pts.length - 1))
         const p = L.pts[i]
@@ -277,7 +284,8 @@ function createBrain(root, data) {
         C.push(c.r, c.g, c.b, c.r, c.g, c.b)
       }
     }
-    lineObj = lineMesh(P, C, hot ? 0.65 : 0.34)
+    const opacity = hasPath ? 0.88 : hot ? 0.65 : isolatedArea ? 0.52 : 0.34
+    lineObj = lineMesh(P, C, opacity)
     scene.add(lineObj)
   }
 
@@ -292,12 +300,15 @@ function createBrain(root, data) {
     pulses.push({ sp, L: null, fwd: true, t: rnd(), v: 0.06 + rnd() * 0.08 })
   }
   function pickLink(p, start) {
-    const cand = start ? links.filter((L) => L.a === start || L.b === start) : links
-    if (!cand.length) {
+    const { pathLinks } = session.getState()
+    const pool = pathLinks.size > 0 ? [...pathLinks] : links
+    const cand = start ? pool.filter((L) => L.a === start || L.b === start) : pool
+    const list = cand.length ? cand : pool
+    if (!list.length) {
       p.L = null
       return
     }
-    const L = cand[Math.floor(rnd() * cand.length)]
+    const L = list[Math.floor(rnd() * list.length)]
     p.L = L
     p.fwd = start ? L.a === start : rnd() < 0.5
     p.t = 0
@@ -322,7 +333,19 @@ function createBrain(root, data) {
     }
   }
 
-  // legend: one pill per area; tap flies to that lobe
+  // legend: one pill per area; tap toggles lobe isolation
+  const areaButtons = new Map()
+  function syncAreaButtons() {
+    const active = session.getState().isolatedArea
+    for (const [id, btn] of areaButtons) btn.classList.toggle("is-active", id === active)
+  }
+  function clearIsolation() {
+    session.clearIsolation()
+    syncAreaButtons()
+    focusTo = new THREE.Vector3()
+    zoomTo = null
+    buildLines(session.getState().focus)
+  }
   areasEl.innerHTML = ""
   for (const a of session.areas) {
     const b = document.createElement("button")
@@ -338,18 +361,124 @@ function createBrain(root, data) {
       small.textContent = String(a.noteCount)
       b.append(small)
     }
-    on(b, "click", () => a.hub && select(a.hub))
+    on(b, "click", () => {
+      const active = session.isolateArea(a.id)
+      syncAreaButtons()
+      if (active && a.hub) {
+        focusTo = a.hub.p.clone()
+        zoomTo = 350
+        setAutoRotate(false)
+      } else {
+        focusTo = new THREE.Vector3()
+        zoomTo = null
+      }
+      buildLines(session.getState().focus)
+    })
+    areaButtons.set(a.id, b)
     areasEl.appendChild(b)
   }
 
-  // ── selection and preview ──
+  // ── selection, path tracing, and preview ──
   let focusTo = null
   let zoomTo = null
   const narrow = () => root.clientWidth < 700
+  const traceToggle = $(".brain-trace-toggle")
+  const traceBox = $(".brain-trace-box")
+  const traceInput = $(".brain-trace-input")
+  const traceResults = $(".brain-trace-results")
+  const traceTrail = $(".brain-trace-trail")
+
+  function resetTraceUi() {
+    if (!traceBox) return
+    traceBox.hidden = true
+    traceInput.value = ""
+    traceResults.innerHTML = ""
+    traceTrail.innerHTML = ""
+    traceTrail.hidden = true
+  }
+
+  function clearTrace() {
+    session.clearPath()
+    if (traceTrail) {
+      traceTrail.innerHTML = ""
+      traceTrail.hidden = true
+    }
+    buildLines(session.getState().focus)
+  }
+
+  function renderTraceTrail(path) {
+    if (!traceTrail) return
+    traceTrail.innerHTML = ""
+    traceTrail.hidden = false
+    if (!path.length) {
+      const empty = document.createElement("span")
+      empty.textContent = "No direct path yet."
+      traceTrail.appendChild(empty)
+    } else {
+      path.forEach((node, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span")
+          sep.textContent = "→"
+          traceTrail.appendChild(sep)
+        }
+        const btn = document.createElement("button")
+        btn.type = "button"
+        btn.textContent = node.title
+        on(btn, "click", () => select(node))
+        traceTrail.appendChild(btn)
+      })
+    }
+    const clr = document.createElement("button")
+    clr.type = "button"
+    clr.className = "brain-trace-clear"
+    clr.textContent = "Clear"
+    on(clr, "click", clearTrace)
+    traceTrail.appendChild(clr)
+  }
+
+  on(traceToggle, "click", () => {
+    if (!traceBox) return
+    traceBox.hidden = !traceBox.hidden
+    if (!traceBox.hidden) traceInput.focus()
+  })
+
+  on(traceInput, "input", () => {
+    const q = traceInput.value.trim()
+    traceResults.innerHTML = ""
+    if (!q) return
+    const cur = session.getState().selected
+    const hits = session
+      .search(q, 8)
+      .filter((n) => n !== cur)
+      .slice(0, 6)
+    if (!hits.length) {
+      const li = document.createElement("li")
+      li.innerHTML = '<button type="button" disabled>No matching notes</button>'
+      traceResults.appendChild(li)
+      return
+    }
+    for (const target of hits) {
+      const li = document.createElement("li")
+      const b = document.createElement("button")
+      b.type = "button"
+      b.textContent = target.title
+      on(b, "click", () => {
+        const found = session.tracePath(cur, target)
+        traceResults.innerHTML = ""
+        traceInput.value = ""
+        renderTraceTrail(found)
+        buildLines(session.getState().focus)
+        if (found.length > 1) pulses.forEach((p) => pickLink(p))
+      })
+      li.appendChild(b)
+      traceResults.appendChild(li)
+    }
+  })
 
   function select(n) {
     const picked = session.select(n)
     if (!picked) return
+    resetTraceUi()
     const info = session.getPreview(picked)
     const areaEl = $(".brain-preview-area")
     areaEl.textContent = info.areaLabel
@@ -386,6 +515,7 @@ function createBrain(root, data) {
 
   function deselect() {
     session.deselect()
+    resetTraceUi()
     preview.hidden = true
     focusTo = new THREE.Vector3()
     zoomTo = null
@@ -395,8 +525,11 @@ function createBrain(root, data) {
   on($(".brain-close"), "click", deselect)
   on(root, "keydown", (e) => {
     if (e.key === "Escape") {
+      const st = session.getState()
       if (resultsEl.childElementCount) clearResults()
-      else if (session.getState().selected) deselect()
+      else if (st.path.length) clearTrace()
+      else if (st.selected) deselect()
+      else if (st.isolatedArea) clearIsolation()
     }
   })
 
@@ -479,7 +612,11 @@ function createBrain(root, data) {
   on(canvas, "pointerup", (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {
       const n = nodeAt(e.clientX, e.clientY)
-      n ? select(n) : session.getState().selected && deselect()
+      const st = session.getState()
+      if (n) select(n)
+      else if (st.path.length) clearTrace()
+      else if (st.selected) deselect()
+      else if (st.isolatedArea) clearIsolation()
     }
     down = null
   })
@@ -598,8 +735,10 @@ function createBrain(root, data) {
     controls.update()
     if (!reduce) dust.rotation.y += dt * 0.01
 
-    const { focus, near } = session.getState()
+    const { focus, near, pathNodes } = session.getState()
     for (const n of nodes) {
+      const active = session.isNodeActive(n)
+      n.sp.material.opacity = active ? n.baseOpacity : 0.16
       let s = n.base * (reduce ? 1 : 1 + 0.1 * Math.sin(tm * 2.2 + n.i))
       if (!reduce && !focusSlug && n.igniteDelay !== undefined) {
         const end = n.igniteDelay + 0.65
@@ -609,7 +748,8 @@ function createBrain(root, data) {
           s *= burst
         }
       }
-      if (n === focus) s *= 1.7
+      if (pathNodes.has(n)) s *= 1.25
+      else if (n === focus) s *= 1.7
       else if (focus && !near.has(n)) s *= 0.7
       n.sp.scale.setScalar(s)
     }
@@ -636,16 +776,18 @@ function createBrain(root, data) {
       p.sp.material.opacity = arc * 0.85
       p.sp.scale.setScalar(3.5 + arc * 2.5)
     }
-    placeLabels(focus, near)
+    placeLabels(focus, near, pathNodes)
     renderer.render(scene, camera)
   }
 
-  function placeLabels(focus, near) {
+  function placeLabels(focus, near, pathNodes) {
     const W = root.clientWidth
     const H = root.clientHeight
     for (const l of labels) {
       const show =
-        l.kind !== "note" || (focus && (l.node === focus || (near.has(l.node) && !narrow())))
+        l.kind !== "note" ||
+        (l.node && pathNodes.has(l.node)) ||
+        (focus && (l.node === focus || (near.has(l.node) && !narrow())))
       if (!show) {
         l.ok = false
         continue
