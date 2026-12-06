@@ -24,6 +24,35 @@ function NoteBadges({ fileData }: QuartzComponentProps) {
   )
 }
 
+/** Agent Brain: a simple original brain outline that links back to the 3D brain (home page). */
+function BrainHomeLink({ fileData }: QuartzComponentProps) {
+  const slug = fileData?.slug
+  if (!slug) return null
+  return (
+    <a class="brain-home-link" href={pathToRoot(slug)} aria-label="Back to the brain (home)">
+      <svg
+        viewBox="0 0 32 32"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        {/* left and right hemispheres */}
+        <path d="M15 5.5c-1.2-1.6-3.6-1.9-5.1-.6-2.2-.2-4 1.5-3.9 3.6-1.9 1-2.6 3.3-1.6 5.1-1.2 1.7-.7 4.1 1 5.2-.1 2.1 1.5 3.8 3.5 3.8 1 1.5 3 2.1 4.5 1.2 1 .6 1.6.5 1.6.5V5.5z" />
+        <path d="M17 5.5c1.2-1.6 3.6-1.9 5.1-.6 2.2-.2 4 1.5 3.9 3.6 1.9 1 2.6 3.3 1.6 5.1 1.2 1.7.7 4.1-1 5.2.1 2.1-1.5 3.8-3.5 3.8-1 1.5-3 2.1-4.5 1.2-1 .6-1.6.5-1.6.5V5.5z" />
+        {/* a few folds */}
+        <path d="M15 11c-1.6-.2-3.2.3-4.2 1.5M15 16.5c-2 0-3.6-.8-4.6-2.2M15 21.5c-1.8.1-3.2-.5-4-1.6" />
+        <path d="M17 11c1.6-.2 3.2.3 4.2 1.5M17 16.5c2 0 3.6-.8 4.6-2.2M17 21.5c1.8.1 3.2-.5 4-1.6" />
+        {/* brain stem */}
+        <path d="M15 27.5c.3 1.4 1.7 1.4 2 0" />
+      </svg>
+    </a>
+  )
+}
+
 /**
  * The default page frame — three-column layout with left sidebar, center
  * content (header + body + afterBody), and right sidebar, followed by a footer.
@@ -46,9 +75,21 @@ export const DefaultFrame: PageFrame = {
     return (
       <>
         <aside class="left sidebar" data-sidebar-mode={sidebars?.left ?? "fit"}>
-          {left.map((BodyComponent) => (
-            <BodyComponent {...componentData} />
-          ))}
+          {/* the brain icon sits beside the site title (the first left component) on every page but home */}
+          {componentData.fileData?.slug !== "index" && left.length > 0 ? (
+            <div class="brand-row">
+              <BrainHomeLink {...componentData} />
+              {(() => {
+                const First = left[0]
+                return <First {...componentData} />
+              })()}
+            </div>
+          ) : null}
+          {(componentData.fileData?.slug !== "index" ? left.slice(1) : left).map(
+            (BodyComponent) => (
+              <BodyComponent {...componentData} />
+            ),
+          )}
         </aside>
         <main class="center">
           <div class="page-header">

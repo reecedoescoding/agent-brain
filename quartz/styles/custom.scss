@@ -4,8 +4,8 @@
 
 // Agent Brain: work-in-progress banner (shown until site.config.json has "launched": true)
 .wip-banner {
-  background: #000000;
-  color: #ffffff;
+  background: #031219;
+  color: #9be9ff;
   border-bottom: 1px solid var(--brain-line);
   text-align: center;
   font-family: var(--codeFont);
@@ -33,16 +33,18 @@
   height: calc(100svh - 2.1rem);
 }
 
-// Agent Brain theme: white and silver on a black void (see docs/prototype/brain-prototype.html)
+// Agent Brain theme: cyan-blue JARVIS-style HUD on a near-black blue void
 :root {
-  --brain-line: rgba(220, 225, 232, 0.26);
-  --brain-silver: #c9ced6;
-  --brain-white: #ffffff;
+  --brain-line: rgba(79, 216, 255, 0.28);
+  --brain-silver: #4fd8ff; // primary cyan (name kept from the old palette)
+  --brain-white: #e3f6ff;
+  --brain-glow: 0 0 10px rgba(79, 216, 255, 0.45);
+  --brain-panel: rgba(4, 16, 24, 0.72);
 }
 
 body {
   background:
-    radial-gradient(ellipse at 70% -10%, rgba(255, 255, 255, 0.05), transparent 60%),
+    radial-gradient(ellipse at 70% -10%, rgba(79, 216, 255, 0.09), transparent 60%),
     var(--light);
 }
 
@@ -60,20 +62,21 @@ h1 {
 
 a.internal,
 a.external {
-  color: var(--brain-white);
+  color: var(--secondary);
   background-color: transparent;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-decoration-color: rgba(79, 216, 255, 0.4);
   text-underline-offset: 3px;
 }
 
 a.internal:hover,
 a.external:hover {
-  color: var(--brain-silver);
-  text-decoration-color: var(--brain-silver);
+  color: var(--tertiary);
+  text-decoration-color: var(--tertiary);
+  text-shadow: 0 0 8px rgba(79, 216, 255, 0.5);
 }
 
-// HUD frame: thin silver edge with corner brackets
+// HUD frame: thin cyan edge with corner brackets
 .graph-container,
 .callout,
 .search-container .search-space {
@@ -111,20 +114,18 @@ a.external:hover {
 }
 
 .graph-container {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(79, 216, 255, 0.03);
 }
 
 hr {
   border-color: var(--brain-line);
 }
 
-// Type: Michroma site title (wide HUD lettering), Oxanium headings, Inter text,
-// JetBrains Mono for small HUD labels (dates, sidebar section titles)
+// Type: Rajdhani site title and headings, Inter text,
+// IBM Plex Mono for small HUD labels (dates, sidebar section titles)
 .page-title {
-  font-weight: 400;
-  font-size: 1.25rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 h1,
@@ -147,13 +148,15 @@ h3 {
   color: var(--gray);
 }
 
-// The site title sits in the sidebar too: keep it in Michroma, not the label style
+// The site title sits in the sidebar too: keep it in Rajdhani, not the label style
 .sidebar .page-title,
 .page-title {
   font-family: var(--titleFont);
-  font-size: 1.2rem;
+  font-size: 1.6rem;
+  font-weight: 700;
   color: var(--dark);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 14px rgba(79, 216, 255, 0.35);
 }
 
 // ───────────────────────── Agent Brain: the 3D brain home page (brain/main.mjs) ─────────────────────────
@@ -163,7 +166,7 @@ h3 {
   height: 100svh;
   min-height: 480px;
   overflow: hidden;
-  background: #000;
+  background: #02070b;
   color: var(--dark);
   font-family: var(--bodyFont);
   border-bottom: 1px solid var(--brain-line);
@@ -197,10 +200,10 @@ h3 {
     font-weight: 600;
     font-size: 15px;
     letter-spacing: 0.04em;
-    color: #fff;
+    color: #e3f6ff;
     text-shadow:
-      0 0 8px #000,
-      0 0 3px #000;
+      0 0 8px #02070b,
+      0 0 3px #02070b;
     white-space: nowrap;
     will-change: transform;
 
@@ -209,7 +212,7 @@ h3 {
       font-weight: 600;
       font-size: 13px;
       letter-spacing: 0;
-      color: #e6e9ee;
+      color: #cfeaf6;
     }
 
     &.is-zone {
@@ -225,9 +228,10 @@ h3 {
   // HUD panels with corner brackets
   .brain-panel {
     position: absolute;
-    background: rgba(6, 6, 6, 0.72);
+    background: var(--brain-panel);
     border: 1px solid var(--brain-line);
     border-radius: 4px;
+    box-shadow: 0 0 18px rgba(79, 216, 255, 0.08), inset 0 0 22px rgba(79, 216, 255, 0.04);
     backdrop-filter: blur(4px);
     padding: 16px 18px;
 
@@ -263,18 +267,20 @@ h3 {
   .brain-brand {
     margin: 0 0 8px;
     font-family: var(--titleFont);
-    font-size: 22px;
+    font-size: 28px;
     line-height: 1.1;
-    letter-spacing: 0.06em;
+    font-weight: 700;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #fff;
+    color: #e3f6ff;
+    text-shadow: 0 0 14px rgba(79, 216, 255, 0.4);
   }
 
   .brain-lede {
     margin: 0 0 12px;
     font-size: 14px;
     line-height: 1.45;
-    color: #b9b9b9;
+    color: #9cc2d2;
   }
 
   .brain-search {
@@ -288,8 +294,8 @@ h3 {
     padding: 8px 12px;
     border-radius: 4px;
     border: 1px solid var(--brain-line);
-    background: rgba(255, 255, 255, 0.04);
-    color: #fff;
+    background: rgba(79, 216, 255, 0.05);
+    color: #e3f6ff;
     font: 15px var(--bodyFont);
 
     &:focus {
@@ -312,16 +318,16 @@ h3 {
       text-align: left;
       background: none;
       border: 0;
-      border-bottom: 1px solid rgba(220, 225, 232, 0.12);
-      color: #e6e9ee;
+      border-bottom: 1px solid rgba(79, 216, 255, 0.14);
+      color: #cfeaf6;
       font: 14px var(--bodyFont);
       cursor: pointer;
       padding: 6px 4px;
 
       &:hover,
       &:focus {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.06);
+        color: #4fd8ff;
+        background: rgba(79, 216, 255, 0.1);
       }
     }
   }
@@ -341,9 +347,9 @@ h3 {
     background: none;
     border: 1px solid transparent;
     border-radius: 4px;
-    color: #fff;
-    font: 600 15px var(--headerFont);
-    letter-spacing: 0.02em;
+    color: #e3f6ff;
+    font: 600 16px var(--headerFont);
+    letter-spacing: 0.04em;
     padding: 4px 8px;
     cursor: pointer;
     text-align: left;
@@ -382,18 +388,19 @@ h3 {
       min-height: 44px;
       border-radius: 4px;
       border: 1px solid var(--brain-line);
-      background: rgba(255, 255, 255, 0.05);
-      color: #fff;
-      font: 600 15px var(--headerFont);
+      background: rgba(79, 216, 255, 0.07);
+      color: #e3f6ff;
+      font: 600 16px var(--headerFont);
       letter-spacing: 0.04em;
       text-decoration: none;
       cursor: pointer;
     }
 
     .brain-list {
-      background: #e6e9ee;
-      color: #000;
-      border-color: #e6e9ee;
+      background: #4fd8ff;
+      color: #02070b;
+      border-color: #4fd8ff;
+      box-shadow: 0 0 14px rgba(79, 216, 255, 0.45);
     }
   }
 
@@ -432,15 +439,15 @@ h3 {
 
   .brain-preview-title {
     margin: 0 0 8px;
-    font: 600 26px/1.1 var(--headerFont);
-    color: #fff;
+    font: 600 28px/1.1 var(--headerFont);
+    color: #e3f6ff;
   }
 
   .brain-preview-text {
     margin: 0 0 12px;
     font-size: 15px;
     line-height: 1.5;
-    color: #d4d4d4;
+    color: #cfeaf6;
   }
 
   .brain-preview-heading {
@@ -469,14 +476,14 @@ h3 {
       min-height: 36px;
       background: none;
       border: 0;
-      color: #e6e9ee;
+      color: #cfeaf6;
       font: 14px var(--bodyFont);
       text-align: left;
       cursor: pointer;
       padding: 2px 0;
 
       &:hover {
-        color: #fff;
+        color: #4fd8ff;
       }
     }
   }
@@ -491,9 +498,10 @@ h3 {
     justify-content: center;
     min-height: 46px;
     border-radius: 4px;
-    background: #fff;
-    color: #000 !important;
-    font: 600 16px var(--headerFont);
+    background: #4fd8ff;
+    color: #02070b !important;
+    box-shadow: 0 0 14px rgba(79, 216, 255, 0.45);
+    font: 600 17px var(--headerFont);
     letter-spacing: 0.04em;
     text-decoration: none !important;
   }
@@ -503,10 +511,10 @@ h3 {
     pointer-events: none;
     padding: 6px 10px;
     border-radius: 4px;
-    background: rgba(6, 6, 6, 0.9);
+    background: rgba(4, 16, 24, 0.92);
     border: 1px solid var(--brain-line);
     font-size: 13px;
-    color: #fff;
+    color: #e3f6ff;
     white-space: nowrap;
     display: none;
   }
@@ -580,7 +588,7 @@ h3 {
       max-height: 62%;
       border-radius: 12px 12px 0 0;
       padding: 18px 18px 22px;
-      background: rgba(6, 6, 6, 0.94);
+      background: rgba(4, 16, 24, 0.95);
     }
     .brain-hint {
       left: 0;
@@ -621,6 +629,7 @@ h3 {
 
 a.brain-badge:hover {
   border-color: var(--brain-silver);
+  box-shadow: var(--brain-glow);
 }
 
 .show-in-brain::before {
@@ -637,7 +646,7 @@ a.brain-badge:hover {
 body[data-slug^="notes/"] .page-header,
 body[data-slug^="areas/"] .page-header {
   position: relative;
-  border: 1px solid rgba(220, 225, 232, 0.14);
+  border: 1px solid rgba(79, 216, 255, 0.2);
   border-radius: 4px;
   padding: 0.9rem 1.1rem 1rem;
 
@@ -720,5 +729,46 @@ body:not([data-slug="index"]) .page > #quartz-body {
   .explorer .folder-button {
     display: flex;
     align-items: center;
+  }
+}
+
+// Brain icon: link back to the 3D brain (home) on every other page
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.brain-home-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  color: var(--brain-silver) !important;
+  background: transparent !important;
+  text-decoration: none !important;
+  transition:
+    filter 0.2s,
+    box-shadow 0.2s;
+
+  svg {
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 0 3px rgba(79, 216, 255, 0.6));
+  }
+
+  &:hover {
+    box-shadow: 0 0 14px rgba(79, 216, 255, 0.45);
+    filter: brightness(1.25);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tertiary);
+    outline-offset: 2px;
   }
 }
