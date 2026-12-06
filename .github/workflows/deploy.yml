@@ -42,10 +42,16 @@ jobs:
         run: npm ci
       - name: Install Quartz plugins
         run: npx quartz plugin install
+      - name: Guard against tracked inbox files
+        run: |
+          if git ls-files inbox | grep -q .; then
+            echo "inbox/ must never be committed" >&2
+            exit 1
+          fi
       - name: Check notes
         run: node scripts/check-notes.mjs
-      - name: Agent Brain tests
-        run: npx tsx --test scripts/check-notes.test.mjs scripts/build-brain.test.mjs quartz/util/siteConfig.test.ts quartz/components/Head.test.ts scripts/build-output.test.mjs
+      - name: Tests
+        run: npm test
       - name: Build 3D brain
         run: node scripts/build-brain.mjs
       - name: Build site
