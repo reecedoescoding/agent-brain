@@ -11,7 +11,9 @@ assisted: true
 
 ## The idea
 
-Degrees of autonomy describe how much an AI agent decides for itself versus how much a person signs off. Roughly from least to most independent:
+Degrees of autonomy describe how much an AI agent decides for itself versus how much a person signs off.
+
+From least to most independent:
 
 1. **Suggests only:** the agent drafts or proposes something, and a person carries out the action.
 2. **Acts with approval:** the agent does the legwork and prepares the change, waiting for a person to click approve.

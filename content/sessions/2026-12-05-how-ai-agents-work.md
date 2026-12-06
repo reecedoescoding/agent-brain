@@ -24,7 +24,7 @@ The opening lessons of [[agentic-ai-andrew-ng|Agentic AI with Andrew Ng]]: what 
 
 ## How it fits together
 
-At its core, an agent is a loop that decides its own next move. Because of that freedom, you need [[agent-guardrails|guardrails]] and a clear call on [[degrees-of-autonomy|how much autonomy]] to grant. In practice, good agent design comes down to giving deterministic checks to code, keeping the parts modular so you can swap tools or models easily, and deciding where the loop runs and what triggers it. The customer email agent brings all of those pieces together in one workflow.
+An agent is a loop that decides its own next move. Because of that freedom, you need [[agent-guardrails|guardrails]] and a clear call on [[degrees-of-autonomy|how much autonomy]] to grant. In practice, good agent design comes down to giving deterministic checks to code, keeping the parts modular so you can swap tools or models easily, and deciding where the loop runs and what triggers it. The customer email agent brings all of those pieces together in one workflow.
 
 ## Questions that came up
 

@@ -11,7 +11,9 @@ assisted: true
 
 ## The idea
 
-A worked example from Andrew Ng's Agentic AI course shows how a customer-support agent handles incoming emails about orders:
+A worked example from Andrew Ng's Agentic AI course shows how a customer-support agent handles incoming order emails without sending unchecked replies.
+
+The flow runs in four stages:
 
 1. A customer email arrives and goes to a language model (LLM).
 2. The model queries the orders database using a lookup tool.

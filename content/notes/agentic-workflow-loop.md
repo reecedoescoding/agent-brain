@@ -11,7 +11,9 @@ assisted: true
 
 ## The idea
 
-An agentic workflow is an AI application that works through a task step by step rather than answering in a single reply. Under the hood it runs on a large language model (LLM), like the models behind ChatGPT or Claude, inside a loop:
+An agentic workflow is an AI application that works through a task step by step rather than answering in a single reply. Under the hood it runs on a large language model (LLM), like the models behind ChatGPT or Claude.
+
+Each turn of the loop follows four steps:
 
 1. Pick the next step.
 2. Run it, usually by calling a tool such as a web search, a database query, or an external API.
