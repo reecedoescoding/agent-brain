@@ -4,9 +4,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import matter from "gray-matter"
+import { DATE_RE, loadVault } from "./vault.mjs"
 
-const DATE = /^\d{4}-\d{2}-\d{2}$/
 const REQUIRED = ["title", "area", "sources", "created"]
 
 const kebab = (name) =>
@@ -19,38 +18,25 @@ const kebab = (name) =>
 // gray-matter turns bare YAML dates into Date objects
 const asDate = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? ""))
 
-function walk(dir) {
-  if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.name.startsWith(".")) return []
-    const p = path.join(dir, e.name)
-    return e.isDirectory() ? walk(p) : p.endsWith(".md") ? [p] : []
-  })
-}
-
 export function checkNotes(contentDir, config) {
   const errors = []
   const warnings = []
   const areas = new Set(config.areas.map((a) => a.id))
-  const known = new Set(walk(contentDir).map((f) => path.basename(f, ".md").toLowerCase()))
-  const noteFiles = walk(path.join(contentDir, "notes"))
+  const vault = loadVault(contentDir)
 
-  for (const file of noteFiles) {
-    const rel = path.relative(contentDir, file)
-    const err = (message) => errors.push({ file: rel, message })
-    const warn = (message) => warnings.push({ file: rel, message })
+  for (const entry of vault.notes) {
+    const err = (message) => errors.push({ file: entry.rel, message })
+    const warn = (message) => warnings.push({ file: entry.rel, message })
 
-    const base = path.basename(file, ".md")
-    if (base !== kebab(base)) err(`filename must be kebab-case: rename to ${kebab(base)}.md`)
+    if (entry.base !== kebab(entry.base)) {
+      err(`filename must be kebab-case: rename to ${kebab(entry.base)}.md`)
+    }
 
-    let parsed
-    try {
-      parsed = matter(fs.readFileSync(file, "utf8"))
-    } catch (e) {
-      err(`front matter could not be read: ${e.reason ?? e.message}`)
+    if (entry.parseError) {
+      err(`front matter could not be read: ${entry.parseError.reason ?? entry.parseError.message}`)
       continue
     }
-    const fm = parsed.data
+    const fm = entry.data
 
     for (const key of REQUIRED) {
       if (fm[key] === undefined || fm[key] === null || fm[key] === "") err(`missing "${key}"`)
@@ -61,24 +47,24 @@ export function checkNotes(contentDir, config) {
     if (fm.sources !== undefined && (!Array.isArray(fm.sources) || fm.sources.length === 0)) {
       err(`"sources" must be a non-empty list`)
     }
-    if (fm.created !== undefined && !DATE.test(asDate(fm.created))) {
+    if (fm.created !== undefined && !DATE_RE.test(asDate(fm.created))) {
       err(`"created" must be YYYY-MM-DD, got "${fm.created}"`)
     }
     if (fm.last_reviewed === undefined) {
       warn(`no "last_reviewed": treated as the created date`)
-    } else if (!DATE.test(asDate(fm.last_reviewed))) {
+    } else if (!DATE_RE.test(asDate(fm.last_reviewed))) {
       err(`"last_reviewed" must be YYYY-MM-DD, got "${fm.last_reviewed}"`)
     }
     for (const key of ["draft", "assisted"]) {
-      if (fm[key] !== undefined && typeof fm[key] !== "boolean") err(`"${key}" must be true or false`)
+      if (fm[key] !== undefined && typeof fm[key] !== "boolean")
+        err(`"${key}" must be true or false`)
     }
 
-    for (const m of parsed.content.matchAll(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g)) {
-      const target = path.basename(m[1].trim()).toLowerCase()
-      if (!known.has(target)) warn(`link [[${m[1].trim()}]] points to a note that doesn't exist`)
+    for (const w of entry.wikilinks) {
+      if (!vault.known.has(w.base)) warn(`link [[${w.target}]] points to a note that doesn't exist`)
     }
   }
-  return { errors, warnings, checked: noteFiles.length }
+  return { errors, warnings, checked: vault.notes.length }
 }
 
 // CLI: node scripts/check-notes.mjs [contentDir]

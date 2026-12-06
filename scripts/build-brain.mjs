@@ -5,20 +5,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import matter from "gray-matter"
 import { SLOTS, placeNotes } from "../brain/layout.mjs"
-
-const asDate = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v ? String(v) : undefined)
-const WIKILINK = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]/g
-
-function walk(dir) {
-  if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.name.startsWith(".")) return []
-    const p = path.join(dir, e.name)
-    return e.isDirectory() ? walk(p) : p.endsWith(".md") ? [p] : []
-  })
-}
+import { WIKILINK, loadVault } from "./vault.mjs"
 
 const base = (target) => path.basename(target.trim()).toLowerCase()
 
@@ -55,10 +43,14 @@ export function validateBrainConfig(config) {
   const used = new Map()
   for (const a of config.areas) {
     if (!slots.includes(a.slot)) {
-      throw new Error(`brain.config.json: area "${a.id}" uses slot "${a.slot}", which is not in slots (${slots.join(", ")}).`)
+      throw new Error(
+        `brain.config.json: area "${a.id}" uses slot "${a.slot}", which is not in slots (${slots.join(", ")}).`,
+      )
     }
     if (used.has(a.slot)) {
-      throw new Error(`brain.config.json: areas "${used.get(a.slot)}" and "${a.id}" both use slot "${a.slot}".`)
+      throw new Error(
+        `brain.config.json: areas "${used.get(a.slot)}" and "${a.id}" both use slot "${a.slot}".`,
+      )
     }
     used.set(a.slot, a.id)
   }
@@ -66,39 +58,33 @@ export function validateBrainConfig(config) {
 
 export function buildBrainData(contentDir, config) {
   validateBrainConfig(config)
-  const files = walk(contentDir).map((file) => {
-    const rel = path.relative(contentDir, file).split(path.sep).join("/")
-    const parsed = matter(fs.readFileSync(file, "utf8"))
-    return { file, rel, slug: rel.replace(/\.md$/, ""), data: parsed.data, body: parsed.content }
-  })
-  const titles = new Map(
-    files.map((f) => [path.basename(f.rel, ".md").toLowerCase(), f.data.title ?? path.basename(f.rel, ".md")]),
-  )
+  const vault = loadVault(contentDir)
+  const files = vault.files.filter((f) => !f.parseError)
   const areaIds = new Set(config.areas.map((a) => a.id))
-  const notes = files.filter(
-    (f) => f.rel.startsWith("notes/") && f.data.draft !== true && areaIds.has(f.data.area),
+  const notes = vault.notes.filter(
+    (f) => !f.parseError && f.data.draft !== true && areaIds.has(f.data.area),
   )
-  const noteSlugByBase = new Map(notes.map((n) => [path.basename(n.rel, ".md").toLowerCase(), n.slug]))
+  const noteSlugByBase = new Map(notes.map((n) => [n.baseKey, n.slug]))
 
   const positions = placeNotes(
-    notes.map((n) => ({ slug: n.slug, area: n.data.area, created: asDate(n.data.created) })),
+    notes.map((n) => ({ slug: n.slug, area: n.data.area, created: n.created || undefined })),
     config.areas,
   )
 
   const out = notes.map((n) => {
     const links = new Set()
-    for (const m of n.body.matchAll(WIKILINK)) {
-      const slug = noteSlugByBase.get(base(m[1]))
+    for (const w of n.wikilinks) {
+      const slug = noteSlugByBase.get(w.base)
       if (slug && slug !== n.slug) links.add(slug)
     }
     return {
       slug: n.slug,
-      title: String(n.data.title ?? path.basename(n.rel, ".md")),
+      title: n.title,
       area: n.data.area,
-      excerpt: excerptOf(n.body, titles),
+      excerpt: excerptOf(n.body, vault.titles),
       links: [...links],
-      created: asDate(n.data.created),
-      reviewed: asDate(n.data.last_reviewed) ?? asDate(n.data.created),
+      created: n.created || undefined,
+      reviewed: n.reviewed || undefined,
       hub: false,
       pos: positions.get(n.slug),
     }
@@ -110,7 +96,7 @@ export function buildBrainData(contentDir, config) {
       slug: `areas/${a.id}`,
       title: a.name,
       area: a.id,
-      excerpt: page ? excerptOf(page.body, titles) : "",
+      excerpt: page ? excerptOf(page.body, vault.titles) : "",
       links: out.filter((n) => n.area === a.id).map((n) => n.slug),
       hub: true,
       pos: (SLOTS[a.slot] ?? SLOTS.frontal).c,
@@ -128,7 +114,9 @@ export function buildBrainData(contentDir, config) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
   const args = process.argv.slice(2)
-  const contentDir = path.resolve(args.find((a) => !a.startsWith("--")) ?? path.join(root, "content"))
+  const contentDir = path.resolve(
+    args.find((a) => !a.startsWith("--")) ?? path.join(root, "content"),
+  )
   const config = JSON.parse(fs.readFileSync(path.join(root, "brain.config.json"), "utf8"))
   const outDir = path.join(root, "quartz", "static", "brain")
   fs.mkdirSync(outDir, { recursive: true })

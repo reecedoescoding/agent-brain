@@ -2,34 +2,10 @@
 // Ranks notes in content/notes by memoryStrength (oldest/fading first) so tutor
 // quizzes target the exact neurons dimming on the 3D brain.
 // Usage: node scripts/review-queue.mjs [contentDir] [--limit <n>] [--area <id>] [--json]
-import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import matter from "gray-matter"
 import { memoryStrength } from "../brain/layout.mjs"
-
-const DATE = /^\d{4}-\d{2}-\d{2}$/
-
-function normalizeDate(value) {
-  const s = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? "").trim()
-  if (!DATE.test(s)) return ""
-  const parsed = new Date(s + "T12:00:00Z")
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== s) return ""
-  return s
-}
-
-function walkMarkdown(dir) {
-  if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    if (entry.name.startsWith(".")) return []
-    const fullPath = path.join(dir, entry.name)
-    return entry.isDirectory()
-      ? walkMarkdown(fullPath)
-      : entry.name.endsWith(".md")
-        ? [fullPath]
-        : []
-  })
-}
+import { loadVault } from "./vault.mjs"
 
 /**
  * Builds the deterministic review queue for non-draft notes under `contentDir/notes`.
@@ -37,43 +13,31 @@ function walkMarkdown(dir) {
  */
 export function buildReviewQueue(contentDir, options = {}) {
   const today = options.today instanceof Date ? options.today : new Date()
-  const notesDir = path.join(contentDir, "notes")
-  const files = walkMarkdown(notesDir)
+  const vault = loadVault(contentDir)
   const items = []
 
-  for (const file of files) {
-    let parsed
-    try {
-      parsed = matter(fs.readFileSync(file, "utf8"))
-    } catch {
-      continue
-    }
-    const data = parsed.data ?? {}
+  for (const entry of vault.notes) {
+    if (entry.parseError) continue
+    const data = entry.data ?? {}
     if (data.draft === true) continue
     const area = String(data.area ?? "")
     if (options.area && area !== options.area) continue
 
-    const base = path.basename(file, ".md")
-    const slug = `notes/${base}`
-    const created = normalizeDate(data.created)
-    const lastReviewed = normalizeDate(data.last_reviewed)
-    const reviewed = lastReviewed || created
-
     let days = 0
-    if (reviewed) {
-      const diff = (today.getTime() - new Date(reviewed + "T12:00:00Z").getTime()) / 86400000
+    if (entry.reviewed) {
+      const diff = (today.getTime() - new Date(entry.reviewed + "T12:00:00Z").getTime()) / 86400000
       days = Number.isFinite(diff) ? Math.max(0, Math.round(diff)) : 0
     }
 
-    const rawStrength = memoryStrength(reviewed || undefined, today)
+    const rawStrength = memoryStrength(entry.reviewed || undefined, today)
     const strength = Number.isFinite(rawStrength) ? Math.round(rawStrength * 100) / 100 : 1
 
     items.push({
-      slug,
-      title: String(data.title ?? base),
+      slug: entry.slug,
+      title: entry.title,
       area,
-      reviewed,
-      created,
+      reviewed: entry.reviewed,
+      created: entry.created,
       days,
       strength,
     })
