@@ -528,12 +528,89 @@ function createBrain(root, data) {
   on(root, "keydown", (e) => {
     if (e.key === "Escape") {
       const st = session.getState()
-      if (resultsEl.childElementCount) clearResults()
+      if (trailsPopover && !trailsPopover.hidden) {
+        trailsPopover.hidden = true
+        trailsToggle?.setAttribute("aria-expanded", "false")
+      } else if (resultsEl.childElementCount) clearResults()
       else if (st.path.length) clearTrace()
       else if (st.selected) deselect()
       else if (st.isolatedArea) clearIsolation()
     }
   })
+
+  // ── guided reading trails ──
+  const trailsToggle = $(".brain-trails-toggle")
+  const trailsPopover = $(".brain-trails-popover")
+  function renderTrailsPopover() {
+    if (!trailsPopover) return
+    const active = session.getState().activeTrail
+    trailsPopover.innerHTML = ""
+    for (const t of session.trails) {
+      const isOn = active?.id === t.id
+      const card = document.createElement("div")
+      card.className = isOn ? "brain-trail-card is-active" : "brain-trail-card"
+      const pick = document.createElement("button")
+      pick.type = "button"
+      pick.className = "brain-trail-pick"
+      const title = document.createElement("strong")
+      title.textContent = t.title
+      const meta = document.createElement("small")
+      meta.textContent = `${t.stepNodes.length} notes`
+      const desc = document.createElement("span")
+      desc.textContent = t.description ?? ""
+      pick.append(title, meta, desc)
+      on(pick, "click", () => activateTrail(t.id))
+      card.appendChild(pick)
+      if (isOn && t.stepNodes.length) {
+        const actions = document.createElement("div")
+        actions.className = "brain-trail-actions"
+        const startLink = document.createElement("a")
+        startLink.className = "brain-trail-start"
+        startLink.href = `./${t.stepNodes[0].slug}`
+        startLink.textContent = "Start reading →"
+        const clr = document.createElement("button")
+        clr.type = "button"
+        clr.className = "brain-trail-clear"
+        clr.textContent = "Clear"
+        on(clr, "click", () => {
+          session.clearTrail()
+          renderTrailsPopover()
+          buildLines(session.getState().focus)
+        })
+        actions.append(startLink, clr)
+        card.appendChild(actions)
+      }
+      trailsPopover.appendChild(card)
+    }
+  }
+  function activateTrail(trailId) {
+    const active = session.selectTrail(trailId)
+    syncAreaButtons()
+    resetTraceUi()
+    preview.hidden = true
+    if (active && active.stepNodes.length) {
+      focusTo = active.stepNodes[0].p.clone()
+      zoomTo = 350
+      setAutoRotate(false)
+    } else {
+      focusTo = new THREE.Vector3()
+      zoomTo = null
+    }
+    buildLines(session.getState().focus)
+    pulses.forEach((p) => pickLink(p))
+    renderTrailsPopover()
+    if (trailsToggle) trailsToggle.classList.toggle("is-active", Boolean(active))
+  }
+  if (session.trails.length && trailsToggle) {
+    trailsToggle.hidden = false
+    renderTrailsPopover()
+    on(trailsToggle, "click", () => {
+      if (!trailsPopover) return
+      const open = trailsPopover.hidden
+      trailsPopover.hidden = !open
+      trailsToggle.setAttribute("aria-expanded", String(open))
+    })
+  }
 
   // ── search ──
   function clearResults() {
@@ -689,15 +766,33 @@ function createBrain(root, data) {
   buildLines(null)
   pulses.forEach((p) => pickLink(p))
 
-  // open a note passed as ?focus=notes/x (from "Show in brain")
-  const focusSlug = new URLSearchParams(location.search).get("focus")
+  // open a note passed as ?focus=notes/x or a trail passed as ?trail=id
+  const params = new URLSearchParams(location.search)
+  const focusSlug = params.get("focus")
+  const trailId = params.get("trail")
   if (focusSlug && bySlug.has(focusSlug)) select(bySlug.get(focusSlug))
+  else if (trailId) {
+    const t = session.selectTrail(trailId)
+    if (t && t.stepNodes.length) {
+      focusTo = t.stepNodes[0].p.clone()
+      zoomTo = 350
+      setAutoRotate(false)
+      buildLines(null)
+      pulses.forEach((p) => pickLink(p))
+      renderTrailsPopover()
+      if (trailsToggle) trailsToggle.classList.add("is-active")
+      if (trailsPopover) {
+        trailsPopover.hidden = false
+        trailsToggle?.setAttribute("aria-expanded", "true")
+      }
+    }
+  }
 
   // ── neural wake-up entrance animation ──
   const restLen = camera.position.length()
   const introDuration = 1.8
   const introStartLen = restLen * 1.38
-  let introActive = !reduce && !focusSlug
+  let introActive = !reduce && !focusSlug && !trailId
   if (introActive) {
     camera.position.setLength(introStartLen)
     controls.addEventListener("start", () => {

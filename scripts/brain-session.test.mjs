@@ -8,6 +8,14 @@ const sampleData = {
     { id: "ai-agents", name: "AI agents", colour: "#b84a27", slot: "frontal" },
     { id: "multi-agent-systems", name: "Multi-agent systems", colour: "#1d4e89", slot: "parietal" },
   ],
+  trails: [
+    {
+      id: "starter",
+      title: "Starter trail",
+      description: "Loop to bridge.",
+      steps: ["notes/loop", "notes/guardrails", "notes/bridge"],
+    },
+  ],
   notes: [
     {
       slug: "areas/ai-agents",
@@ -227,4 +235,31 @@ test("tracePath finds shortest note-to-note path and handles unreachable or clea
   session.tracePath("notes/loop", "notes/bridge")
   session.clearPath()
   assert.deepEqual(session.getState().path, [])
+})
+
+test("selectTrail lights up trail steps and links, toggles off, and clears on clearPath", () => {
+  const session = createBrainSession(sampleData, today)
+  assert.equal(session.trails.length, 1)
+
+  session.isolateArea("ai-agents")
+  const active = session.selectTrail("starter")
+  assert.equal(active.id, "starter")
+  const st = session.getState()
+  assert.equal(st.activeTrail.id, "starter")
+  assert.equal(st.isolatedArea, null)
+  assert.deepEqual(
+    st.path.map((n) => n.slug),
+    ["notes/loop", "notes/guardrails", "notes/bridge"],
+  )
+  assert.equal(st.pathLinks.size, 2)
+  assert.equal(session.isNodeActive(session.bySlug.get("notes/bridge")), true)
+  assert.equal(session.isNodeActive(session.bySlug.get("notes/isolated")), false)
+
+  assert.equal(session.selectTrail("starter"), null) // toggles off
+  assert.equal(session.getState().activeTrail, null)
+  assert.deepEqual(session.getState().path, [])
+
+  session.selectTrail("starter")
+  session.clearPath()
+  assert.equal(session.getState().activeTrail, null)
 })

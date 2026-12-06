@@ -14,5 +14,20 @@
       "colour": "#1f6f5b",
       "slot": "occipital"
     }
+  ],
+  "trails": [
+    {
+      "id": "how-ai-agents-work",
+      "title": "How AI agents work",
+      "description": "Six notes from the basic loop to a worked customer-email agent.",
+      "steps": [
+        "notes/agentic-workflow-loop",
+        "notes/modular-agent-parts",
+        "notes/code-or-the-model",
+        "notes/agent-guardrails",
+        "notes/degrees-of-autonomy",
+        "notes/customer-email-agent-example"
+      ]
+    }
   ]
 }

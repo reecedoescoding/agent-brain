@@ -566,12 +566,18 @@ function BrainShell() {
         </div>
       </div>
       <div class="brain-areas" aria-label="Topic areas"></div>
-      <a class="brain-list" href="#quartz-root" data-router-ignore="">
-        <span class="brain-list-arrow" aria-hidden="true">
-          ↓
-        </span>
-        Browse notes
-      </a>
+      <div class="brain-bottom-bar">
+        <a class="brain-list" href="#quartz-root" data-router-ignore="">
+          <span class="brain-list-arrow" aria-hidden="true">
+            ↓
+          </span>
+          Browse notes
+        </a>
+        <button type="button" class="brain-trails-toggle" aria-expanded="false" hidden>
+          Trails
+        </button>
+      </div>
+      <div class="brain-trails-popover" role="region" aria-label="Reading trails" hidden></div>
       <aside class="brain-preview" aria-live="polite" hidden>
         <button type="button" class="brain-close" aria-label="Close">
           ×

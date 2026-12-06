@@ -408,11 +408,19 @@ h3 {
     border-radius: 50%;
   }
 
-  .brain-list {
+  .brain-bottom-bar {
     position: absolute;
     left: 50%;
     bottom: 24px;
     transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    animation: brain-fade-up 0.65s ease-out 0.35s both;
+  }
+
+  .brain-list,
+  .brain-trails-toggle {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -427,15 +435,126 @@ h3 {
     font: 500 13px var(--bodyFont);
     text-decoration: none !important;
     white-space: nowrap;
-    animation: brain-fade-up 0.65s ease-out 0.35s both;
+    cursor: pointer;
     transition:
       border-color 0.2s,
-      color 0.2s;
+      color 0.2s,
+      background 0.2s;
+
+    &[hidden] {
+      display: none;
+    }
 
     &:hover,
-    &:focus {
+    &:focus,
+    &.is-active {
       border-color: #b84a27;
       color: #b84a27 !important;
+    }
+
+    &.is-active {
+      background: rgba(184, 74, 39, 0.08);
+    }
+  }
+
+  .brain-trails-popover {
+    position: absolute;
+    left: 50%;
+    bottom: 70px;
+    transform: translateX(-50%);
+    width: min(360px, calc(100% - 32px));
+    border-radius: 6px;
+    background: rgba(250, 248, 243, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(22, 21, 19, 0.16);
+    box-shadow: 0 16px 40px rgba(22, 21, 19, 0.12);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 30;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .brain-trail-card {
+    border: 1px solid rgba(22, 21, 19, 0.1);
+    border-radius: 4px;
+    padding: 10px 12px;
+    background: rgba(245, 242, 235, 0.7);
+
+    &.is-active {
+      border-color: #b84a27;
+      background: rgba(184, 74, 39, 0.06);
+    }
+  }
+
+  .brain-trail-pick {
+    width: 100%;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 10px;
+
+    strong {
+      font: 500 15px var(--headerFont);
+      color: #161513;
+    }
+
+    small {
+      font: 11px var(--codeFont);
+      color: var(--gray);
+      align-self: center;
+    }
+
+    span {
+      grid-column: 1 / -1;
+      font: 13px/1.4 var(--bodyFont);
+      color: #57524a;
+    }
+  }
+
+  .brain-trail-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .brain-trail-start {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 4px;
+    background: #b84a27;
+    color: #faf8f3 !important;
+    font: 500 13px var(--bodyFont);
+    text-decoration: none !important;
+
+    &:hover {
+      background: #8f361a;
+    }
+  }
+
+  .brain-trail-clear {
+    background: none;
+    border: 0;
+    padding: 4px 6px;
+    font: 11px var(--codeFont);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gray);
+    cursor: pointer;
+
+    &:hover {
+      color: #161513;
     }
   }
 
@@ -730,7 +849,7 @@ h3 {
   @media (prefers-reduced-motion: reduce) {
     .brain-intro,
     .brain-areas,
-    .brain-list,
+    .brain-bottom-bar,
     .brain-hint-row {
       animation: none;
     }
@@ -775,9 +894,15 @@ h3 {
       padding: 4px 12px;
       white-space: nowrap;
     }
-    .brain-list {
+    .brain-bottom-bar {
       bottom: 12px;
+    }
+    .brain-list,
+    .brain-trails-toggle {
       min-height: 38px;
+    }
+    .brain-trails-popover {
+      bottom: 58px;
     }
     .brain-hint-row {
       left: 14px;
@@ -807,6 +932,40 @@ h3 {
 }
 
 // Note pages: one badge style for "Show in brain" and "Written with Claude's help"
+.note-trail {
+  margin: 2rem 0 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 4px;
+  background: rgba(250, 248, 243, 0.65);
+}
+
+.note-trail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  font: 0.72rem var(--codeFont);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray);
+  margin-bottom: 0.65rem;
+
+  strong {
+    color: var(--dark);
+    font-weight: 500;
+  }
+}
+
+.note-trail-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  font-size: 0.92rem;
+}
+
 .note-actions {
   display: flex;
   flex-wrap: wrap;

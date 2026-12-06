@@ -54,6 +54,17 @@ export function validateBrainConfig(config) {
     }
     used.set(a.slot, a.id)
   }
+  for (const t of config.trails ?? []) {
+    if (!t || typeof t.id !== "string" || !t.id.trim()) {
+      throw new Error(`brain.config.json: every trail must have a non-empty "id".`)
+    }
+    if (typeof t.title !== "string" || !t.title.trim()) {
+      throw new Error(`brain.config.json: trail "${t.id}" must have a non-empty "title".`)
+    }
+    if (!Array.isArray(t.steps) || t.steps.length === 0) {
+      throw new Error(`brain.config.json: trail "${t.id}" must have a non-empty "steps" array.`)
+    }
+  }
 }
 
 export function buildBrainData(contentDir, config) {
@@ -103,9 +114,20 @@ export function buildBrainData(contentDir, config) {
     }
   })
 
+  const publishedSlugs = new Set(out.map((n) => n.slug))
+  const trails = (config.trails ?? [])
+    .map((t) => ({
+      id: t.id,
+      title: t.title,
+      description: String(t.description ?? ""),
+      steps: t.steps.filter((s) => publishedSlugs.has(s)),
+    }))
+    .filter((t) => t.steps.length > 0)
+
   return {
     areas: config.areas.map(({ id, name, colour, slot }) => ({ id, name, colour, slot })),
     slots: config.slots ?? Object.keys(SLOTS),
+    trails,
     notes: [...hubs, ...out],
   }
 }

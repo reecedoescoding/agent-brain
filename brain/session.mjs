@@ -39,9 +39,17 @@ export function createBrainSession(data, today = new Date()) {
     noteCount: nodes.filter((n) => !n.hub && n.area === a.id).length,
   }))
 
+  const trails = (data?.trails ?? [])
+    .map((t) => ({
+      ...t,
+      stepNodes: (t.steps ?? []).map((s) => bySlug.get(s)).filter(Boolean),
+    }))
+    .filter((t) => t.stepNodes.length > 0)
+
   let selected = null
   let hover = null
   let isolatedArea = null
+  let activeTrail = null
   let path = []
   let pathNodes = new Set()
   let pathLinks = new Set()
@@ -69,6 +77,7 @@ export function createBrainSession(data, today = new Date()) {
   }
 
   const clearPath = () => {
+    activeTrail = null
     path = []
     pathNodes = new Set()
     pathLinks = new Set()
@@ -154,10 +163,34 @@ export function createBrainSession(data, today = new Date()) {
     return link.a.area === isolatedArea || link.b.area === isolatedArea
   }
 
+  const selectTrail = (trailId) => {
+    const t = trails.find((item) => item.id === trailId) ?? null
+    if (!t || activeTrail === t) {
+      clearPath()
+      return null
+    }
+    selected = null
+    isolatedArea = null
+    activeTrail = t
+    path = [...t.stepNodes]
+    pathNodes = new Set(path)
+    const edgeKeys = new Set()
+    for (let i = 0; i < path.length - 1; i++) {
+      const pair = shortestPath(path[i], path[i + 1], true)
+      for (let j = 0; j < pair.length - 1; j++) {
+        edgeKeys.add([pair[j].slug, pair[j + 1].slug].sort().join("|"))
+      }
+    }
+    pathLinks = new Set(links.filter((L) => edgeKeys.has(L.key)))
+    return t
+  }
+
+  const clearTrail = () => clearPath()
+
   const getState = () => {
     const focus = hover || selected
     const near = focus ? new Set(neighbours(focus)) : null
-    return { selected, hover, focus, near, isolatedArea, path, pathNodes, pathLinks }
+    return { selected, hover, focus, near, isolatedArea, activeTrail, path, pathNodes, pathLinks }
   }
 
   const getPreview = (nodeOrSlug) => {
@@ -182,6 +215,7 @@ export function createBrainSession(data, today = new Date()) {
     nodes,
     links,
     areas,
+    trails,
     bySlug,
     areaById,
     neighbours,
@@ -193,6 +227,8 @@ export function createBrainSession(data, today = new Date()) {
     clearIsolation,
     tracePath,
     clearPath,
+    selectTrail,
+    clearTrail,
     isNodeActive,
     isLinkActive,
     getState,

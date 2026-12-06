@@ -93,7 +93,10 @@ test("brain data: notes, excerpts, links, hubs; drafts left out", () => {
   assert.equal(t.title, "Tool use")
   assert.equal(t.area, "a")
   assert.equal(t.hub, false)
-  assert.equal(t.excerpt, "The model calls tools via a plan and Reflection and Area A and Tool use and Planning.")
+  assert.equal(
+    t.excerpt,
+    "The model calls tools via a plan and Reflection and Area A and Tool use and Planning.",
+  )
   assert.deepEqual(t.links.sort(), ["notes/planning", "notes/reflection"])
   assert.equal(t.created, "2026-12-01")
   assert.equal(t.reviewed, "2026-12-03")
@@ -130,7 +133,11 @@ test("config guard: too many areas, shared slots and unknown slots are rejected"
   const area = (id, slot) => ({ id, name: id, colour: "#ffffff", slot })
   const slots = ["frontal", "parietal"]
   assert.throws(
-    () => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "parietal"), area("c", "frontal")] }),
+    () =>
+      buildBrainData(dir, {
+        slots,
+        areas: [area("a", "frontal"), area("b", "parietal"), area("c", "frontal")],
+      }),
     /more areas \(3\) than slots \(2\)/,
   )
   assert.throws(
@@ -141,5 +148,49 @@ test("config guard: too many areas, shared slots and unknown slots are rejected"
     () => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "nowhere")] }),
     /area "b" uses slot "nowhere".*not in slots/,
   )
-  assert.doesNotThrow(() => buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "parietal")] }))
+  assert.doesNotThrow(() =>
+    buildBrainData(dir, { slots, areas: [area("a", "frontal"), area("b", "parietal")] }),
+  )
+})
+
+test("trails: validates config trails and filters steps to published notes", () => {
+  const dir = vault({
+    "notes/one.md": fm("One") + "First note.\n",
+    "notes/two.md": fm("Two") + "Second note.\n",
+    "notes/secret.md": fm("Secret", "draft: true\n") + "Draft.\n",
+  })
+  assert.throws(
+    () => buildBrainData(dir, { ...config, trails: [{ title: "No id", steps: ["notes/one"] }] }),
+    /trail.*id/i,
+  )
+  assert.throws(
+    () => buildBrainData(dir, { ...config, trails: [{ id: "t1", title: "Empty", steps: [] }] }),
+    /trail.*steps/i,
+  )
+
+  const data = buildBrainData(dir, {
+    ...config,
+    trails: [
+      {
+        id: "starter",
+        title: "Starter trail",
+        description: "Two notes.",
+        steps: ["notes/one", "notes/secret", "notes/two", "notes/missing"],
+      },
+      {
+        id: "empty-after-filter",
+        title: "Only draft",
+        steps: ["notes/secret"],
+      },
+    ],
+  })
+
+  assert.deepEqual(data.trails, [
+    {
+      id: "starter",
+      title: "Starter trail",
+      description: "Two notes.",
+      steps: ["notes/one", "notes/two"],
+    },
+  ])
 })

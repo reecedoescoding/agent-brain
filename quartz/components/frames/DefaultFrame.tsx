@@ -1,6 +1,7 @@
 import { PageFrame, PageFrameProps } from "./types"
 import HeaderConstructor from "../Header"
 import { pathToRoot } from "../../util/path"
+import { readTrailsConfig, trailsForSlug } from "../../util/trails"
 import type { QuartzComponentProps } from "../types"
 
 const Header = HeaderConstructor()
@@ -70,6 +71,53 @@ function BrainHomeLink({ fileData }: QuartzComponentProps) {
   )
 }
 
+/** Agent Brain: inline reading-trail navigation bar at the bottom of trail notes. */
+function NoteTrails({ fileData, allFiles }: QuartzComponentProps) {
+  const slug = fileData?.slug
+  if (!slug || !slug.startsWith("notes/")) return null
+  const trails = readTrailsConfig()
+  if (!trails.length) return null
+
+  const titleBySlug = new Map<string, string>()
+  for (const f of allFiles ?? []) {
+    if (f.slug) titleBySlug.set(f.slug, String(f.frontmatter?.title ?? f.slug))
+  }
+  const entries = trailsForSlug(slug, trails, titleBySlug)
+  if (!entries.length) return null
+
+  const root = pathToRoot(slug)
+  return (
+    <>
+      {entries.map((t) => (
+        <nav class="note-trail" aria-label={`Reading trail: ${t.title}`}>
+          <div class="note-trail-meta">
+            <span>
+              Trail · <strong>{t.title}</strong> · Step {t.stepIndex + 1} of {t.totalSteps}
+            </span>
+            <a class="note-trail-brain" href={`${root}/?trail=${t.id}`} data-router-ignore="">
+              View trail in brain
+            </a>
+          </div>
+          <div class="note-trail-links">
+            {t.prev ? (
+              <a class="note-trail-prev" href={`${root}/${t.prev.slug}`}>
+                ← {t.prev.title}
+              </a>
+            ) : (
+              <span />
+            )}
+            {t.next && (
+              <a class="note-trail-next" href={`${root}/${t.next.slug}`}>
+                {t.next.title} →
+              </a>
+            )}
+          </div>
+        </nav>
+      ))}
+    </>
+  )
+}
+
 /**
  * The default page frame — three-column layout with left sidebar, center
  * content (header + body + afterBody), and right sidebar, followed by a footer.
@@ -121,6 +169,7 @@ export const DefaultFrame: PageFrame = {
             </div>
           </div>
           <Content {...componentData} />
+          <NoteTrails {...componentData} />
           <hr />
           <div class="page-footer">
             {afterBody.map((BodyComponent) => (
