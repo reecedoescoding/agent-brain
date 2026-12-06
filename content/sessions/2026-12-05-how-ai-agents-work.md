@@ -10,21 +10,21 @@ _Written by Claude at the end of the session: a summary of what we covered and l
 
 ## What we covered
 
-The opening lessons of [[agentic-ai-andrew-ng|Agentic AI with Andrew Ng]]: what makes an AI application "agentic", and how to design one safely. I asked questions while watching, tested the ideas against real work problems (shift swaps, promotion terms and conditions, invoice emails), and saved what I understood.
+The opening lessons of [[agentic-ai-andrew-ng|Agentic AI with Andrew Ng]]: what makes an AI app "agentic" and how to design one safely. I asked questions as I watched, tested the ideas against real work scenarios (staff shift swaps, promotion T&Cs, invoice emails), and saved the pieces I wanted to keep.
 
 ## What I learnt
 
-- **[[agentic-workflow-loop|Agentic workflow (the loop)]]**: an agent works through a task step by step, choosing the next step from the last result, instead of answering in one go.
-- **[[agent-guardrails|Agent guardrails]]**: a hard cap on steps stops a loop running forever, and step-by-step logs show why a run went wrong.
-- **[[degrees-of-autonomy|Degrees of autonomy]]**: from "suggests only" to "fully autonomous"; start low and earn more freedom with measured accuracy.
-- **[[code-or-the-model|Code or the model?]]**: facts and checks belong in code; the model handles messy text and writing.
-- **[[modular-agent-parts|Modular agent parts]]**: model, tools, instructions and memory are separate parts you can change one at a time.
-- **[[where-agents-live|Where agents live and what starts them]]**: the model runs at the provider, the agent is your code, and a webhook or a polling job starts it.
-- **[[customer-email-agent-example|Customer email agent (example)]]**: the course's worked example: model, tools and a person who approves before anything is sent.
+- **[[agentic-workflow-loop|Agentic workflow (the loop)]]**: an agent tackles a task in steps, picking its next move from the previous result rather than answering in a single shot.
+- **[[agent-guardrails|Agent guardrails]]**: a hard step cap keeps loops from running away, while step-by-step logs show why a run stalled.
+- **[[degrees-of-autonomy|Degrees of autonomy]]**: a scale from "suggests only" to "fully autonomous": start conservative and only loosen the reins once accuracy holds up.
+- **[[code-or-the-model|Code or the model?]]**: keep deterministic facts and checks in ordinary code, and save the language model for messy text and drafting.
+- **[[modular-agent-parts|Modular agent parts]]**: model, tools, instructions, and memory work best as separate pieces you can swap independently.
+- **[[where-agents-live|Where agents live and what starts them]]**: the model sits at the provider, your own code runs the loop, and either a webhook or polling kicks it off.
+- **[[customer-email-agent-example|Customer email agent (example)]]**: the course's worked example showing a model, database tools, and human sign-off before sending replies.
 
 ## How it fits together
 
-An agent is a loop. Because the loop chooses its own steps, it needs limits (guardrails) and a decision about how much it may do without a person (autonomy). Building one well means giving facts and checks to code and only the language work to the model, keeping the parts separate so each can change, and choosing where the agent runs and what triggers it. The customer email agent shows all of these in one small system.
+At its core, an agent is a loop that decides its own next move. Because of that freedom, you need [[agent-guardrails|guardrails]] and a clear call on [[degrees-of-autonomy|how much autonomy]] to grant. In practice, good agent design comes down to giving deterministic checks to code, keeping the parts modular so you can swap tools or models easily, and deciding where the loop runs and what triggers it. The customer email agent brings all of those pieces together in one workflow.
 
 ## Questions that came up
 

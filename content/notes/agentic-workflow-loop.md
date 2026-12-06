@@ -11,20 +11,18 @@ assisted: true
 
 ## The idea
 
-An agentic workflow is an AI application that works through a task step by step, instead of answering in one go. It is built on a large language model (LLM), the kind of model behind ChatGPT or Claude.
-
-It runs in a loop:
+An agentic workflow is an AI application that works through a task step by step rather than answering in a single reply. Under the hood it runs on a large language model (LLM), like the models behind ChatGPT or Claude, inside a loop:
 
 1. Pick the next step.
-2. Run it, often by calling a tool: a search, a database query, an API.
-3. Read the result.
-4. Decide what to do next.
+2. Run it, usually by calling a tool such as a web search, a database query, or an external API.
+3. Read what came back.
+4. Decide whether to take another step or finish.
 
-It repeats until the task is done, a person needs to step in, or it hits a hard limit on steps or time. Unlike a chatbot, it can act as well as answer: update a ticket, send a draft, call another system.
+The loop keeps going until the task is done, someone needs to step in, or it hits a hard limit on steps or time. Unlike a basic chatbot that only replies with text, an agent can take real actions like updating a support ticket or drafting an email.
 
 ## Why it matters
 
-Some tasks have several steps where each depends on the last result, so you can't script them in advance. The loop lets the model choose the next step. That freedom is also the risk: without limits the loop can keep going, which is why agents need [[agent-guardrails]].
+Plenty of tasks have steps where each move depends on what the previous step found, so you can't hard-code the whole sequence upfront. Letting the model choose the next step handles that uncertainty, though giving it room to loop means you also need [[agent-guardrails]] so it can't spin forever.
 
 ## Links
 

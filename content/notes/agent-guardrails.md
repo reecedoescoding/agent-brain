@@ -11,20 +11,20 @@ assisted: true
 
 ## The idea
 
-A guardrail is a limit that stops an AI agent doing too much on its own. The simplest is a hard cap on the number of steps, so the agent can't loop forever. The other half is a log, so you can see why a run went wrong.
+A guardrail is a built-in limit that stops an AI agent from doing too much on its own. At minimum, you put a hard cap on how many steps it can take so it can't loop forever, alongside step-by-step logs so you can see what actually happened when a run goes off track.
 
-(An AI agent works in a loop: it picks a step, often calls a tool such as a search or a database query, reads the result and decides what to do next. See [[agentic-workflow-loop]].)
+(An agent runs in a loop: picking a step, calling tools like a search or database query, reading the output, and deciding what to do next. See [[agentic-workflow-loop]].)
 
-Say an agent ran 40 steps and stopped without finishing. The cap did its job: it stopped the run and the cost. The real question is why it took so long. Two things to check:
+If an agent hits a 40-step cap and stops without finishing, the limit worked: it prevented a runaway bill. To figure out why it stalled, look at two likely causes:
 
-- The cap may be too high. A lower cap, or a rule such as "stop after 3 steps with no new progress", would end it sooner.
-- The agent may be stuck: calling the same tool again and again, or retrying the same error.
+- The cap might simply be too generous. Lowering it, or adding a rule like "stop after 3 steps with no new progress", catches stuck runs earlier.
+- The agent might be spinning in circles, calling the same tool repeatedly or retrying the exact same error.
 
-To find out which, log every step: the tool called, its inputs, the output or error, the model's stated reason, and the running step count and cost. Read the logs before you change the cap or the instructions.
+Logging each step makes debugging straightforward. Record which tool ran, what went in, what came back (or failed), the model's stated reason, and the running step count and cost. Always read the logs before tweaking the cap or rewriting instructions.
 
 ## Why it matters
 
-Every step calls a paid model and often a real system. Without a cap, a confused agent keeps spending money and touching systems. Logs turn a vague "it didn't work" into a specific cause you can fix.
+Every turn of the loop pays for another model call and often touches a live system. Without a cap, a confused agent burns through budget and keeps hitting APIs. Logs give you the exact step that failed instead of leaving you guessing why a run went wrong.
 
 ## Links
 

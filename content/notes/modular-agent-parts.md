@@ -11,23 +11,16 @@ assisted: true
 
 ## The idea
 
-An AI agent is built from separate parts that you can change one at a time:
+An AI agent works best when you treat its main parts as separate pieces you can swap out one at a time: the language model (LLM) doing the reasoning, the tools it can call (search, databases, APIs), its instructions (the prompt setting its job and boundaries), and any memory kept across steps or runs.
 
-- the **model**: the language model (LLM) that does the reasoning;
-- the **tools** it can call: a search, a database, an API;
-- its **instructions**: the prompt that sets its job and rules;
-- any **memory**: what it keeps between steps or runs.
+Because those parts are decoupled, you can connect a new data source just by adding or updating a tool without touching the rest of the setup. When you do add a tool, two habits prevent most headaches:
 
-For example, to give an agent a new data source, add or change a tool and leave the model alone.
-
-Two things to get right when you add a tool:
-
-- **Name and description.** The model picks tools by reading them. A vague description means it won't call the tool when it should. Write it like API documentation for a colleague.
-- **Permissions.** Give the tool read-only access unless it needs to write.
+- **Write clear names and descriptions.** The model chooses tools purely by reading their metadata. If a description is vague, it will miss the tool when it needs it. Write it as clearly as API docs for a teammate.
+- **Keep permissions tight.** Default tools to read-only access unless the agent genuinely needs to write or change records.
 
 ## Why it matters
 
-It works like a well-designed internal API: a service can change inside as long as its contract stays the same. You can swap in a cheaper model for a simple step, or add a tool, without rebuilding the whole agent.
+Treating an agent like modular software lets you swap in a cheaper, faster model for routine steps or plug in new tools without rewriting everything around them.
 
 ## Links
 

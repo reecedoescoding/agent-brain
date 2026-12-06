@@ -11,22 +11,15 @@ assisted: true
 
 ## The idea
 
-An AI agent isn't one thing in one place. The **model** runs at the provider (such as Anthropic or OpenAI), and you call it over the internet. The **agent** is your own code: it sends input to the model, runs the tool calls, enforces the limits and saves the result.
+An AI agent isn't a single program sitting in one box. The **model** runs on a provider's servers (like Anthropic or OpenAI) over an API, while the **agent** is your own code: sending prompts, executing tool calls, enforcing guardrails, and saving results.
 
-Something has to start the agent. Example: invoices arrive as emails in a Zendesk support inbox, and each one should start an agent that reads the invoice and records it. Two ways to trigger it:
+Something outside the model has to kick off each run. Say invoices arrive in a Zendesk support inbox and an agent needs to read and log them. You can either use a **webhook**, where Zendesk pings your code the instant a ticket lands, or **polling**, where your code checks Zendesk every few minutes (usually simpler to start with).
 
-- **Webhook:** Zendesk calls your code the moment a ticket arrives.
-- **Polling:** your code asks Zendesk for new tickets every few minutes. Simpler to start with.
-
-Filter with cheap rules before the agent runs. Not every email has an attachment, and not every attachment is an invoice. Each model call costs money and time, so let plain code discard the obvious no's first.
+Either way, put cheap deterministic rules in front of the agent so plain code filters out obvious non-invoices (like emails with no attachments) before paying for a model call.
 
 ## Why it matters
 
-Knowing where the agent runs tells you what to build. Three common homes:
-
-- an **API endpoint** in your app (for example, built with Fastify), for request-and-response work;
-- a **scheduled job** in a Docker container with a Postgres database, for background work such as invoice intake;
-- a **low-code workflow tool** such as n8n, where the loop is built from drag-and-drop nodes.
+Once you realise the model is just an external API, choosing where your agent code lives comes down to the shape of the work. Request-and-response tasks fit naturally inside an API endpoint (for example, in Fastify); background intake jobs work well as a scheduled worker in Docker backed by Postgres; and lighter glue workflows can live in a visual tool like n8n.
 
 ## Links
 
