@@ -47,7 +47,13 @@ Body, following `content/templates/note.md`: `## The idea`, `## Why it matters`,
 
 Rules:
 
-- **The owner's words first.** Keep their phrasing where it is clear; tidy grammar only.
+- **Write for a stranger.** The site is public: a visitor who lands on one note from a search should understand it without the owner's context, the lesson, or other notes.
+  - Open `## The idea` with one plain sentence that says what the idea is. Never open with a raw line from the chat.
+  - Explain jargon in a few words the first time it appears in the note (e.g. "a large language model (LLM)", "a webhook: the other system calls your code"), or link to the note that explains it.
+  - Introduce every example in full ("Say you're building an agent that drafts the terms and conditions for a promotion…"), never as a reference only the owner knows ("in the T&C agent").
+  - No study notes to self ("check the video's wording", "the course may call it…"). Put those in the chat, not the note.
+  - Prefer short sentences, bullet steps and bold labels for lists of options.
+- **The owner's ideas and voice.** Keep their meaning, and their phrasing where it already reads clearly to a stranger. When a line only makes sense in context, rewrite it as a full sentence. Their opinions go in `## My take`, in the first person. Show any rewritten owner line in the approval summary so nothing changes silently.
 - **Anything you add** beyond what they said (an explanation, an example, a correction) goes in a callout during review, so they can see it:
 
   ```markdown
@@ -64,7 +70,7 @@ Rules:
 
 ## 4. New topic areas
 
-If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a white, silver or grey hex, distinct from the existing area shades and clearly visible on black; the site and brain are black, white and silver), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
+If an idea doesn't fit an existing area in `brain.config.json`, **propose** a new area: id (kebab-case), name, colour (a cyan, blue or teal hex, distinct from the existing area shades and clearly visible on near-black; the site and brain are a cyan-blue HUD), and the next unused slot from `slots`. Don't write it until approved. When approved: add it to `brain.config.json` and create `content/areas/<id>.md` (`title`, `tags: [area]`, two-sentence description).
 
 ## 5. Check, then ask for approval
 

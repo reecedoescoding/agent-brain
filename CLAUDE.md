@@ -4,7 +4,8 @@ The owner's growing "second brain": an Obsidian vault (`content/`) published as 
 
 - **Adding to the brain:** use the `add-to-brain` skill. Never commit without the owner's approval of the summary.
 - **Studying live:** the `tutor` skill (questions while watching a lesson, then "save to brain"). Meant to run on Haiku (`/model`).
-- **Look:** black, white and silver only (site and brain). Fonts: Michroma (site title), Oxanium (headings), Inter (text), JetBrains Mono (small labels). Areas are told apart by silver shades in `brain.config.json`.
+- **Look:** cyan-blue JARVIS-style HUD on near-black (site and brain). Fonts: Rajdhani (site title and headings), Inter (text), IBM Plex Mono (small labels). Areas are told apart by cyan/blue shades in `brain.config.json`. Every non-home page has a brain icon that links back to the 3D brain.
+- **Notes are public:** write them so a stranger understands each note on its own (see the "Write for a stranger" rule in the add-to-brain skill).
 - **Note rules:** see `.claude/skills/add-to-brain/SKILL.md`. Run `node scripts/check-notes.mjs` before every commit to `content/`; it must report `0 errors`.
 - **Topic areas** live in `brain.config.json` (also used by the 3D brain view).
 - **Never commit `inbox/`** (raw captures) and never paste course material verbatim into notes.
