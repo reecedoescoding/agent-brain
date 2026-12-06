@@ -727,9 +727,7 @@ function createBrain(root, data) {
   })
 
   // ── first-visit hint ──
-  hintEl.textContent = coarse
-    ? "Drag to rotate · Pinch to zoom · Tap a neuron"
-    : "Drag to rotate · Scroll to zoom · Click a neuron"
+  hintEl.textContent = coarse ? "Drag · Pinch · Tap a neuron" : "Drag · Scroll · Click a neuron"
   let hintSeen = false
   try {
     hintSeen = localStorage.getItem("brain-hint-seen") === "1"
