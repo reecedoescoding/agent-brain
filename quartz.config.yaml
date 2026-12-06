@@ -14,26 +14,26 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      # Rajdhani (narrow, technical HUD lettering) for the site title and headings
+      # Space Grotesk (sharp geometric sans) for site title and headings
       title:
-        name: Rajdhani
+        name: Space Grotesk
         weights: [500, 600, 700]
       header:
-        name: Rajdhani
+        name: Space Grotesk
         weights: [500, 600, 700]
       body: Inter
-      code: IBM Plex Mono
+      code: JetBrains Mono
     colors:
       lightMode: &brain
-        light: "#02070b"
-        lightgray: "#0f2a3a"
-        gray: "#7fa9bb"
-        darkgray: "#cfeaf6"
-        dark: "#e3f6ff"
-        secondary: "#4fd8ff"
-        tertiary: "#9be9ff"
-        highlight: rgba(79, 216, 255, 0.12)
-        textHighlight: "#4fd8ff40"
+        light: "#080a0f"
+        lightgray: "#1b2230"
+        gray: "#8b95a7"
+        darkgray: "#e4e8f0"
+        dark: "#f8fafc"
+        secondary: "#38bdf8"
+        tertiary: "#7dd3fc"
+        highlight: rgba(56, 189, 248, 0.12)
+        textHighlight: "#38bdf835"
       darkMode: *brain
 plugins:
   # The 3D brain on the home page replaces the 2D graph (spec §11)
