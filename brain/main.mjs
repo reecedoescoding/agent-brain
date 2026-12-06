@@ -109,7 +109,8 @@ function createBrain(root, data) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2))
   renderer.setClearColor(0x000000)
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0x000000, 0.0016)
+  scene.background = new THREE.Color(0x02070b)
+  scene.fog = new THREE.FogExp2(0x02070b, 0.0016)
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 3000)
   camera.position.set(300, 95, 150)
   const controls = new OrbitControls(camera, canvas)
@@ -121,7 +122,7 @@ function createBrain(root, data) {
   controls.autoRotateSpeed = 0.5
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), coarse ? 0.6 : 0.75, 0.5, 0.2)
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), coarse ? 0.6 : 0.75, 0.5, 0.35)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
   const ADD = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
@@ -153,9 +154,9 @@ function createBrain(root, data) {
     g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3))
     return new THREE.Points(g, new THREE.PointsMaterial({ color: colour, size, opacity, map: tex, ...ADD }))
   }
-  const silver = new THREE.Color("#c9ced6")
-  const white = new THREE.Color("#ffffff")
-  const shade = (k) => silver.clone().lerp(white, rnd() * 0.5).multiplyScalar(k)
+  const deep = new THREE.Color("#1f8fb5")
+  const white = new THREE.Color("#d6f6ff")
+  const shade = (k) => deep.clone().lerp(white, rnd() * 0.5).multiplyScalar(k)
 
   // cerebrum: woven filaments over both hemispheres, plus dust on the surface
   {
@@ -227,7 +228,7 @@ function createBrain(root, data) {
       const [dx, dy, dz] = dirOf(rnd() * 2 - 1, rnd() * Math.PI * 2)
       D.push((cb[0] + dx * 0.68) * S, (cb[1] + dy * 0.2) * S, (cb[2] + dz * 0.34) * S)
     }
-    scene.add(pointsMesh(D, 0xdde2e8, 2.4, 0.35))
+    scene.add(pointsMesh(D, 0x2a9fc4, 2.4, 0.3))
   }
 
   // floating dust in the void
@@ -238,7 +239,7 @@ function createBrain(root, data) {
       const [dx, dy, dz] = dirOf(rnd() * 2 - 1, rnd() * Math.PI * 2)
       D.push(dx * r, dy * r * 0.7, dz * r)
     }
-    const p = pointsMesh(D, 0xc9ced6, 3.2, 0.4)
+    const p = pointsMesh(D, 0x2a9fc4, 3.2, 0.3)
     scene.add(p)
     return p
   })()
@@ -287,7 +288,7 @@ function createBrain(root, data) {
   // light flowing along the threads
   const pulses = []
   for (let i = 0; i < (coarse ? 30 : 60); i++) {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x8a8f96, ...ADD }))
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x4fd8ff, ...ADD }))
     sp.scale.setScalar(4)
     sp.visible = false
     scene.add(sp)
