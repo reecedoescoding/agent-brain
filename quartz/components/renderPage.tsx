@@ -425,6 +425,39 @@ export function transformPageContent(
   return root
 }
 
+/**
+ * Agent Brain: notes link to each other as [[slug]]. Quartz prints the slug as the link text,
+ * so swap it for the target page's title (links with their own alias keep it).
+ */
+function showTitlesForSlugLinks(root: Root, componentData: QuartzComponentProps) {
+  const titles = new Map<string, string>()
+  for (const f of componentData.allFiles) {
+    const title = f.frontmatter?.title
+    if (!f.slug || typeof title !== "string") continue
+    titles.set(f.slug.split("/").pop()!, title)
+  }
+  const walk = (node: Root | Element) => {
+    for (const child of node.children) {
+      if (child.type !== "element") continue
+      if (child.tagName === "a" && child.children.length === 1) {
+        const only = child.children[0]
+        const classes = (child.properties?.className as string[] | undefined) ?? []
+        if (
+          only.type === "text" &&
+          classes.includes("internal") &&
+          /^[a-z0-9][a-z0-9-]*$/.test(only.value)
+        ) {
+          const title = titles.get(only.value)
+          if (title) only.value = title
+        }
+      } else {
+        walk(child)
+      }
+    }
+  }
+  walk(root)
+}
+
 export function renderPage(
   cfg: GlobalConfiguration,
   slug: FullSlug,
@@ -438,34 +471,9 @@ export function renderPage(
   // set componentData.tree to the edited html that has transclusions rendered
   componentData.tree = root
 
-  // Agent Brain: notes written with Claude's help say so at the top
-  if (componentData.fileData.frontmatter?.assisted === true) {
-    root.children.unshift({
-      type: "element",
-      tagName: "p",
-      properties: { className: ["assisted-badge"] },
-      children: [{ type: "text", value: "Written with Claude’s help" }],
-    })
-  }
-  // Agent Brain: every note can be opened in the 3D brain on the home page
-  if (slug.startsWith("notes/")) {
-    root.children.unshift({
-      type: "element",
-      tagName: "p",
-      properties: { className: ["note-actions"] },
-      children: [
-        {
-          type: "element",
-          tagName: "a",
-          properties: {
-            className: ["show-in-brain"],
-            href: `${pathToRoot(slug)}/?focus=${slug}`,
-          },
-          children: [{ type: "text", value: "Show in brain" }],
-        },
-      ],
-    })
-  }
+  // Agent Brain: a wikilink without an alias ([[note-slug]]) shows the target note's title
+  showTitlesForSlugLinks(root, componentData)
+
   const { launched } = readSiteConfig()
   const isHome = slug === "index"
 
@@ -517,6 +525,10 @@ export function renderPage(
             ]}
           </Body>
         </div>
+        <footer class="site-footer">
+          <span>Agent Brain · built with Quartz</span>
+          <a href="https://github.com/reecedoescoding/agent-brain">Source on GitHub</a>
+        </footer>
       </body>
       {pageResources.js
         .filter((resource) => resource.loadTime === "afterDOMReady")
@@ -531,6 +543,10 @@ export function renderPage(
 function BrainShell() {
   return (
     <section id="brain-root" class="brain-home" aria-label="A 3D map of the notes in this brain">
+      <noscript>
+        {/* without JavaScript the shell is empty: hide it so the notes list shows */}
+        <style dangerouslySetInnerHTML={{ __html: "#brain-root{display:none!important}" }} />
+      </noscript>
       <canvas class="brain-canvas" aria-hidden="true"></canvas>
       <div class="brain-labels" aria-hidden="true"></div>
       <div class="brain-panel brain-intro">
@@ -554,7 +570,7 @@ function BrainShell() {
         <div class="brain-areas"></div>
         <div class="brain-buttons">
           <a class="brain-list" href="#quartz-root" data-router-ignore="">
-            List
+            Start here
           </a>
           <button type="button" class="brain-spin" aria-pressed="true">
             Pause

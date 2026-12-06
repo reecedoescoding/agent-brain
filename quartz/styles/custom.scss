@@ -14,17 +14,23 @@
   letter-spacing: 0.14em;
   padding: 0.5rem 1rem;
   font-size: 0.75rem;
+  // fixed height so the brain below can fill exactly the rest of the screen
+  box-sizing: border-box;
+  height: 2.1rem;
+  line-height: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+
+  @media (max-width: 600px) {
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    padding: 0.5rem 0.5rem;
+  }
 }
 
-// Agent Brain: notes written with Claude's help
-.assisted-badge {
-  display: inline-block;
-  margin: 0 0 1rem;
-  padding: 0.15rem 0.6rem;
-  border: 1px solid rgba(220, 225, 232, 0.45);
-  border-radius: 4px;
-  font-size: 0.8rem;
-  color: var(--secondary);
+.wip-banner + .brain-home {
+  height: calc(100vh - 2.1rem);
+  height: calc(100svh - 2.1rem);
 }
 
 // Agent Brain theme: white and silver on a black void (see docs/prototype/brain-prototype.html)
@@ -517,7 +523,7 @@ h3 {
   }
 
   // Phones: compact intro, legend as a strip, preview as a bottom sheet
-  @media (max-width: 700px) {
+  @media (max-width: 600px) {
     .brain-intro {
       left: 10px;
       right: 10px;
@@ -539,19 +545,31 @@ h3 {
       width: auto;
       padding: 10px 12px;
     }
+    // area chips: one horizontally scrollable row; Start here / Pause below, all in view
     .brain-areas {
       display: flex;
-      flex-wrap: wrap;
-      gap: 2px 6px;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
     }
     .brain-area {
+      flex: none;
       width: auto;
-      min-height: 34px;
+      min-height: 44px;
       font-size: 14px;
-      padding: 2px 6px;
+      padding: 2px 10px;
+      white-space: nowrap;
+      border-color: var(--brain-line);
       small {
         margin-left: 4px;
       }
+    }
+    .brain-buttons {
+      margin-top: 8px;
     }
     .brain-preview {
       left: 0;
@@ -576,16 +594,21 @@ h3 {
   }
 }
 
-// Note pages: open this note in the brain
+// Note pages: one badge style for "Show in brain" and "Written with Claude's help"
 .note-actions {
-  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
 }
 
-.show-in-brain {
+.brain-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font: 0.75rem var(--codeFont);
+  box-sizing: border-box;
+  min-height: 1.9rem;
+  font: 0.7rem var(--codeFont);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dark) !important;
@@ -593,13 +616,109 @@ h3 {
   border-radius: 4px;
   padding: 0.3rem 0.7rem;
   text-decoration: none !important;
+  background: transparent !important;
+}
 
-  &::before {
-    content: "◉";
-    font-size: 0.8rem;
+a.brain-badge:hover {
+  border-color: var(--brain-silver);
+}
+
+.show-in-brain::before {
+  content: "◉";
+  font-size: 0.8rem;
+}
+
+.assisted-badge::before {
+  content: "✦";
+  font-size: 0.8rem;
+}
+
+// Note and area pages: the title block wears the home page's corner-bracket frame, subtly
+body[data-slug^="notes/"] .page-header,
+body[data-slug^="areas/"] .page-header {
+  position: relative;
+  border: 1px solid rgba(220, 225, 232, 0.14);
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem 1rem;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--brain-silver);
+    opacity: 0.7;
+    pointer-events: none;
   }
+  &::before {
+    left: -2px;
+    top: -2px;
+    border-right: 0;
+    border-bottom: 0;
+  }
+  &::after {
+    right: -2px;
+    bottom: -2px;
+    border-left: 0;
+    border-top: 0;
+  }
+}
 
-  &:hover {
-    border-color: var(--brain-silver);
+// Less dead space under the work-in-progress banner on pages that are not the home page
+body:not([data-slug="index"]) .page > #quartz-body {
+  .sidebar {
+    padding-top: 3rem;
+  }
+  .page-header {
+    margin-top: 3rem;
+  }
+  @media all and (max-width: 800px) {
+    .sidebar.left {
+      padding-top: 1rem;
+    }
+    .page-header {
+      margin-top: 0;
+    }
+  }
+}
+
+// Our own footer
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1.2rem;
+  padding: 2rem 1rem 2.5rem;
+  font: 0.7rem var(--codeFont);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray);
+
+  a {
+    color: var(--gray);
+    text-decoration: none;
+    &:hover {
+      color: var(--brain-silver);
+    }
+  }
+}
+
+// Phones: comfortable touch targets in the Quartz toolbar and explorer
+@media (max-width: 800px) {
+  .search > .search-button,
+  .explorer .explorer-toggle,
+  .explorer-toggle,
+  .mobile-explorer,
+  .explorer .folder-button,
+  .explorer a,
+  .readermode {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .explorer a,
+  .explorer .folder-button {
+    display: flex;
+    align-items: center;
   }
 }

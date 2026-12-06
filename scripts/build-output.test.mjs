@@ -55,7 +55,7 @@ test("not launched: WIP banner and noindex on every page", () => {
 
 test("assisted badge only on assisted notes", () => {
   build(false)
-  assert.match(read("notes/helped.html"), /class="assisted-badge"[^>]*>Written with Claude’s help|class="assisted-badge"[^>]*>Written with Claude's help/)
+  assert.match(read("notes/helped.html"), /class="brain-badge assisted-badge"[^>]*>Written with Claude’s help|class="brain-badge assisted-badge"[^>]*>Written with Claude's help/)
   assert.doesNotMatch(read("notes/own-words.html"), /assisted-badge/)
 })
 
@@ -98,7 +98,7 @@ test("home page has the brain; note pages don't", () => {
 test("notes link to themselves in the brain, and the 2D graph is gone", () => {
   build(false)
   const note = read("notes/own-words.html")
-  assert.match(note, /<a[^>]*class="show-in-brain"[^>]*>|<a[^>]*href="\.\.\/\?focus=notes\/own-words"[^>]*class="show-in-brain"/)
+  assert.match(note, /<a[^>]*class="brain-badge show-in-brain"[^>]*>|<a[^>]*href="\.\.\/\?focus=notes\/own-words"[^>]*class="brain-badge show-in-brain"/)
   assert.match(note, /href="\.\.\/\?focus=notes\/own-words"/)
   for (const page of ["index.html", "notes/own-words.html"]) {
     assert.doesNotMatch(read(page), /class="graph"/, page)

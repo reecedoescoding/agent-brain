@@ -1,7 +1,28 @@
 import { PageFrame, PageFrameProps } from "./types"
 import HeaderConstructor from "../Header"
+import { pathToRoot } from "../../util/path"
+import type { QuartzComponentProps } from "../types"
 
 const Header = HeaderConstructor()
+
+/** Agent Brain: one row of badges under the note title: open in the 3D brain, written with Claude's help. */
+function NoteBadges({ fileData }: QuartzComponentProps) {
+  const slug = fileData?.slug
+  if (!slug) return null
+  const isNote = slug.startsWith("notes/")
+  const assisted = fileData.frontmatter?.assisted === true
+  if (!isNote && !assisted) return null
+  return (
+    <p class="note-actions">
+      {isNote && (
+        <a class="brain-badge show-in-brain" href={`${pathToRoot(slug)}/?focus=${slug}`}>
+          Show in brain
+        </a>
+      )}
+      {assisted && <span class="brain-badge assisted-badge">Written with Claude’s help</span>}
+    </p>
+  )
+}
 
 /**
  * The default page frame — three-column layout with left sidebar, center
@@ -40,6 +61,7 @@ export const DefaultFrame: PageFrame = {
               {beforeBody.map((BodyComponent) => (
                 <BodyComponent {...componentData} />
               ))}
+              <NoteBadges {...componentData} />
             </div>
           </div>
           <Content {...componentData} />
