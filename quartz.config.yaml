@@ -14,32 +14,32 @@ configuration:
     fontOrigin: googleFonts
     cdnCaching: true
     typography:
-      # Michroma (wide, JARVIS-style lettering) has one weight only: 400
+      # Rajdhani (narrow, technical HUD lettering) for the site title and headings
       title:
-        name: Michroma
-        weights: [400]
+        name: Rajdhani
+        weights: [500, 600, 700]
       header:
-        name: Oxanium
-        weights: [400, 600, 700]
+        name: Rajdhani
+        weights: [500, 600, 700]
       body: Inter
-      code: JetBrains Mono
+      code: IBM Plex Mono
     colors:
       lightMode: &brain
-        light: "#000000"
-        lightgray: "#262626"
-        gray: "#8a8a8a"
-        darkgray: "#d4d4d4"
-        dark: "#f5f5f5"
-        secondary: "#ffffff"
-        tertiary: "#c9ced6"
-        highlight: rgba(255, 255, 255, 0.10)
-        textHighlight: "#ffffff40"
+        light: "#02070b"
+        lightgray: "#0f2a3a"
+        gray: "#7fa9bb"
+        darkgray: "#cfeaf6"
+        dark: "#e3f6ff"
+        secondary: "#4fd8ff"
+        tertiary: "#9be9ff"
+        highlight: rgba(79, 216, 255, 0.12)
+        textHighlight: "#4fd8ff40"
       darkMode: *brain
 plugins:
   # The 3D brain on the home page replaces the 2D graph (spec §11)
   - source: "@quartz-community/graph"
     enabled: false
-  # Agent Brain: the site is black-only, so the theme toggle does nothing
+  # Agent Brain: the site is dark-only, so the theme toggle does nothing
   - source: "@quartz-community/darkmode"
     enabled: false
   # Agent Brain: no frontmatter box on note pages
