@@ -5,8 +5,9 @@ let loading = null
 
 function webglOk() {
   try {
-    const c = document.createElement("canvas")
-    return !!(c.getContext("webgl2") || c.getContext("webgl"))
+    const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl")
+    gl?.getExtension("WEBGL_lose_context")?.loseContext() // don't hold one of the browser's few contexts
+    return !!gl
   } catch {
     return false
   }

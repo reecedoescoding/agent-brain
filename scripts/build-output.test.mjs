@@ -1,5 +1,5 @@
 // Builds a small throwaway site with Quartz and checks Agent Brain's additions in the output.
-import { test, before } from "node:test"
+import { test, before, after } from "node:test"
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import os from "node:os"
@@ -26,6 +26,14 @@ function build(launched) {
   })
 }
 const read = (rel) => fs.readFileSync(path.join(out, rel), "utf8")
+
+// build-brain.mjs writes into the repo's quartz/static/brain/; keep the real data safe.
+const dataFile = path.join(root, "quartz", "static", "brain", "brain-data.json")
+const savedData = fs.existsSync(dataFile) ? fs.readFileSync(dataFile) : null
+after(() => {
+  if (savedData) fs.writeFileSync(dataFile, savedData)
+  else fs.rmSync(dataFile, { force: true })
+})
 
 before(() => {
   fs.mkdirSync(path.join(content, "notes"), { recursive: true })

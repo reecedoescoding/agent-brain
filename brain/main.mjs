@@ -669,6 +669,8 @@ function createBrain(root, data) {
       composer.dispose?.()
       renderer.dispose()
       renderer.forceContextLoss()
+      // Quartz keeps this element when navigating home → home; a lost context can't be reused.
+      canvas.replaceWith(canvas.cloneNode(false))
       labelsEl.innerHTML = ""
       areasEl.innerHTML = ""
       resultsEl.innerHTML = ""

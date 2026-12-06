@@ -40,6 +40,19 @@ test("placement is deterministic, inside the brain and stable when notes are add
   assert.notDeepEqual(later.get("notes/three"), later.get("notes/one"))
 })
 
+test("placement: a same-day note or a new area never moves existing notes", () => {
+  const day1 = [
+    { slug: "notes/m", area: "a", created: "2026-12-05" },
+    { slug: "notes/z", area: "a", created: "2026-12-05" },
+    { slug: "notes/old", area: "a", created: "2026-12-01" },
+  ]
+  const before = placeNotes(day1, areas)
+  const after = placeNotes([...day1, { slug: "notes/b", area: "a", created: "2026-12-05" }], areas)
+  for (const n of day1) assert.deepEqual(after.get(n.slug), before.get(n.slug), n.slug)
+  const moreAreas = placeNotes(day1, [...areas, { id: "c", slot: "parietal" }])
+  for (const n of day1) assert.deepEqual(moreAreas.get(n.slug), before.get(n.slug), n.slug)
+})
+
 test("every slot has a centre inside the brain", () => {
   for (const [id, s] of Object.entries(SLOTS)) assert.ok(insideBrain(...s.c), id)
 })

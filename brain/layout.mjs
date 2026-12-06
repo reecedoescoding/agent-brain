@@ -45,36 +45,45 @@ export function memoryStrength(isoDate, today = new Date()) {
 const round = (v) => Math.round(v * 1000) / 1000
 
 /**
- * Positions for notes, keyed by slug. Notes are placed oldest first and each picks, among a few
- * seeded candidates in its area's region, the one furthest from those already placed. Adding a
- * note therefore never moves an existing one.
+ * Positions for notes, keyed by slug. A note's position depends only on its own slug, its area's
+ * region, and notes created on EARLIER days: among a few seeded candidates it picks the one
+ * furthest from those. So adding a note (even several on one day) or an area never moves an
+ * existing neuron. Notes from the same day don't push each other apart.
  */
 export function placeNotes(notes, areas) {
   const slotOf = new Map(areas.map((a) => [a.id, SLOTS[a.slot] ?? SLOTS.frontal]))
-  const placed = areas.map((a) => (SLOTS[a.slot] ?? SLOTS.frontal).c)
   const out = new Map()
-  const order = [...notes].sort((a, b) =>
-    String(a.created).localeCompare(String(b.created)) || a.slug.localeCompare(b.slug),
-  )
-  for (const n of order) {
-    const s = slotOf.get(n.area) ?? SLOTS.frontal
-    const r = rng(n.slug)
-    let best = null
-    let bestDist = -1
-    let valid = 0
-    for (let k = 0; k < 60 && valid < 8; k++) {
-      const p = s.c.map((c, i) => c + (r() * 2 - 1) * s.r[i])
-      if (!insideBrain(...p)) continue
-      valid++
-      const d = Math.min(...placed.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))
-      if (d > bestDist) {
-        bestDist = d
-        best = p
+  const earlier = []
+  const byDay = new Map()
+  for (const n of notes) {
+    const d = String(n.created ?? "")
+    if (!byDay.has(d)) byDay.set(d, [])
+    byDay.get(d).push(n)
+  }
+  for (const d of [...byDay.keys()].sort()) {
+    const today = []
+    for (const n of byDay.get(d)) {
+      const s = slotOf.get(n.area) ?? SLOTS.frontal
+      const others = [s.c, ...earlier]
+      const r = rng(n.slug)
+      let best = null
+      let bestDist = -1
+      let valid = 0
+      for (let k = 0; k < 60 && valid < 8; k++) {
+        const p = s.c.map((c, i) => c + (r() * 2 - 1) * s.r[i])
+        if (!insideBrain(...p)) continue
+        valid++
+        const dist = Math.min(...others.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))
+        if (dist > bestDist) {
+          bestDist = dist
+          best = p
+        }
       }
+      const pos = (best ?? s.c.map((c) => c + (r() - 0.5) * 0.05)).map(round)
+      today.push(pos)
+      out.set(n.slug, pos)
     }
-    const pos = (best ?? s.c.map((c) => c + (r() - 0.5) * 0.05)).map(round)
-    placed.push(pos)
-    out.set(n.slug, pos)
+    earlier.push(...today)
   }
   return out
 }
