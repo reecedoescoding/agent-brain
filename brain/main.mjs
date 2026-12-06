@@ -291,7 +291,7 @@ function createBrain(root, data) {
     sp.scale.setScalar(4)
     sp.visible = false
     scene.add(sp)
-    pulses.push({ sp, L: null, fwd: true, t: rnd(), v: 0.35 + rnd() * 0.5 })
+    pulses.push({ sp, L: null, fwd: true, t: rnd(), v: 0.2 + rnd() * 0.3 })
   }
   function pickLink(p, start) {
     const cand = start ? links.filter((L) => L.a === start || L.b === start) : links
@@ -619,6 +619,10 @@ function createBrain(root, data) {
       l.ok = v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05
       l.x = ((v.x + 1) / 2) * W
       l.y = ((1 - v.y) / 2) * H
+      // keep the label inside the viewport (labels are centred on x)
+      if (l.w == null || l.w === 0) l.w = l.d.offsetWidth || 0
+      const half = Math.min(l.w / 2, W / 2 - 8)
+      l.x = Math.max(half + 8, Math.min(W - half - 8, l.x))
     }
     // hide labels that collide with a more important one (focus > hub > note > zone)
     const rank = (l) => (l.node && l.node === focus ? 3 : l.kind === "hub" ? 2 : l.kind === "note" ? 1 : 0)
