@@ -56,6 +56,7 @@ Rules:
 - **The owner's ideas and voice.** Keep their meaning, and their phrasing where it already reads clearly to a stranger. When a line only makes sense in context, rewrite it as a full sentence. Their opinions go in `## My take`, in the first person. List any rewritten owner line in the summary you show after publishing, so nothing changes silently.
 - **Anything you add** beyond what they said (an explanation, an example, a correction) goes straight into the note as plain text, and the note gets `assisted: true`. List each addition in the summary you show after publishing. If they said something wrong, fix it, and say so in that summary.
 - **Link generously** with `[[note-name]]`: to related notes, to the area hub (`[[ai-agents]]` etc.) and to the source. Every new note links to at least one existing note.
+- **Cross-lobe bridge check:** before finalising `## Links`, check `content/areas/` and notes in *other* topic areas from `brain.config.json`. If a genuine conceptual bridge exists (for example, an `ai-agents` guardrail note connecting to `governance-and-safety`), link it and mention the connection briefly; never force fake links.
 - **Keep the owner's work private.** The site and repo are public. Never name the owner's employer, colleagues or other people, clients or partner companies, or **internal** tools, apps, projects and systems (names only their workplace uses). Describe those generically: "an internal promotions QA app", "a third-party sportsbook provider". Well-known public products are fine to name (e.g. Zendesk, Jira, Postgres, n8n, Docker).
 - **Never paste course material verbatim** (transcripts, slides, code). Short quotes only, with attribution.
 - Sources: course notes use the files in `content/sources/`. For a tutor session use `[[tutor-sessions]]` and add the date in the tags, e.g. `tutor-2026-12-05`. For a new source (book, video, article) create `content/sources/<kebab-name>.md` with `title`, `tags: [source]` and one line on what it is, plus a link.
@@ -89,6 +90,13 @@ Body, written for a stranger, in this order:
 6. `## Still to explore`: open questions, things to check in the course, next topics.
 
 The same privacy and no-verbatim rules apply. Add the session to `content/sessions/index.md` (newest first): `- [[<file-name>|<title>]]`.
+
+## 5b. Humanizer and voice pass
+
+Before checking and committing, run every new or updated note and session summary through `.claude/skills/humanizer/SKILL.md` and `VOICE.md`:
+
+- Strip AI writing tells (symmetrical contrasts, forced triplets, stock transitions, tidy textbook closers) while preserving every fact, `[[wikilink]]`, YAML front matter field, and the "write for a stranger" rule.
+- Keep `## My take` genuinely first-person and retain the owner's natural phrasing where it already reads clearly.
 
 ## 6. Check and publish
 

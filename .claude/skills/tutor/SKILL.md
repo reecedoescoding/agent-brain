@@ -34,7 +34,7 @@ Rules:
 
 - After every 3–4 questions on the same topic, ask **one** quick check: "In one sentence, how would you explain X to a colleague?" Skip it if they're clearly in a hurry.
 - When they explain something back well, note it as **understood**. Their own words are the best material for their notes.
-- If they say **"quiz me"**: pick 3–5 notes from `content/notes` with the oldest `last_reviewed`. Ask one question at a time, wait, then give short feedback. Note which ones they got right.
+- If they say **"quiz me"**: run `node scripts/review-queue.mjs --limit 5` (if `node_modules` is missing, fall back to checking `last_reviewed` dates in `content/notes/` directly) so you target the oldest/fading neurons on the 3D brain. Ask one question at a time, wait, then give short feedback. Note which ones they got right.
 
 ## 2b. Personal and work details
 
