@@ -265,11 +265,12 @@ function createBrain(root, data) {
       lineObj.material.dispose()
     }
     const { pathLinks, isolatedArea } = session.getState()
-    const hasPath = pathLinks.size > 0
+    const pathKeys = new Set([...pathLinks].map((x) => x.key))
+    const hasPath = pathKeys.size > 0
     const P = []
     const C = []
     for (const L of links) {
-      const isPath = hasPath && pathLinks.has(L)
+      const isPath = hasPath && pathKeys.has(L.key)
       const isIsolated = !hasPath && isolatedArea ? session.isLinkActive(L) : true
       const isHot = hot && (L.a === hot || L.b === hot)
       const active = hasPath ? isPath : isolatedArea ? isIsolated && (!hot || isHot) : !hot || isHot
@@ -301,7 +302,8 @@ function createBrain(root, data) {
   }
   function pickLink(p, start) {
     const { pathLinks } = session.getState()
-    const pool = pathLinks.size > 0 ? [...pathLinks] : links
+    const pathKeys = new Set([...pathLinks].map((x) => x.key))
+    const pool = pathKeys.size > 0 ? links.filter((L) => pathKeys.has(L.key)) : links
     const cand = start ? pool.filter((L) => L.a === start || L.b === start) : pool
     const list = cand.length ? cand : pool
     if (!list.length) {
